@@ -36,7 +36,7 @@ export default function Login({ onNavigate }) {
           className="flex items-center gap-1.5 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3.5 py-2 text-xs font-semibold text-rose-400 hover:bg-rose-500/20 hover:text-rose-300 transition duration-200 shadow-sm"
         >
           <ShieldCheck className="h-3.5 w-3.5" />
-          <span>Program Manager Portal</span>
+          <span>Head of Programs Portal</span>
         </button>
       </div>
 
@@ -133,7 +133,7 @@ export default function Login({ onNavigate }) {
           <div className="inline-flex items-center gap-2 rounded-xl bg-slate-950/40 border border-slate-800 px-4 py-2.5 text-xs sm:text-sm text-slate-400">
             <Info className="h-4 w-4 text-indigo-400 shrink-0" />
             <span>
-              Don't have an account? <span className="font-semibold text-indigo-400">Contact Program Manager</span>
+              Don't have an account? <span className="font-semibold text-indigo-400">Contact Head of Programs</span>
             </span>
           </div>
         </div>

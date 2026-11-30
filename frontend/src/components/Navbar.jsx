@@ -15,7 +15,7 @@ export default function Navbar() {
 
   const roleBadges = {
     admin: {
-      text: 'Program Manager',
+      text: 'Head of Programs',
       style: 'bg-rose-500/10 text-rose-400 border border-rose-500/20',
       icon: ShieldAlert,
     },

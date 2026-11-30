@@ -298,7 +298,7 @@ export default function UserManagementModal({ isOpen, onClose, currentUserId, on
 
   const handleDeleteUser = async (userToDelete) => {
     if (userToDelete.id === currentUserId) {
-      alert('You cannot delete your own logged-in Program Manager account.');
+      alert('You cannot delete your own logged-in Head of Programs account.');
       return;
     }
 
@@ -342,7 +342,7 @@ export default function UserManagementModal({ isOpen, onClose, currentUserId, on
       case 'admin':
         return (
           <span className="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-0.5 rounded-full bg-rose-500/10 text-rose-400 border border-rose-500/20">
-            <ShieldAlert className="h-3 w-3" /> Program Manager
+            <ShieldAlert className="h-3 w-3" /> Head of Programs
           </span>
         );
       case 'manager':
@@ -483,7 +483,7 @@ export default function UserManagementModal({ isOpen, onClose, currentUserId, on
                 <span className="text-xl font-bold text-white font-outfit mt-0.5 block">{stats.total}</span>
               </div>
               <div className="bg-slate-950/40 border border-slate-800/80 rounded-xl p-3 text-center">
-                <span className="block text-rose-400 text-xxs font-bold uppercase tracking-wider">Program Managers</span>
+                <span className="block text-rose-400 text-xxs font-bold uppercase tracking-wider">Heads of Programs</span>
                 <span className="text-xl font-bold text-white font-outfit mt-0.5 block">{stats.admin}</span>
               </div>
               <div className="bg-slate-950/40 border border-slate-800/80 rounded-xl p-3 text-center">
@@ -506,14 +506,14 @@ export default function UserManagementModal({ isOpen, onClose, currentUserId, on
             <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 text-xs animate-in fade-in">
               <div className="flex items-center justify-between mb-2">
                 <span className="font-bold text-amber-400 uppercase tracking-wider flex items-center gap-1.5">
-                  <LifeBuoy className="h-4 w-4" /> New Program Manager Emergency Recovery Key
+                  <LifeBuoy className="h-4 w-4" /> New Head of Programs Emergency Recovery Key
                 </span>
                 <button onClick={() => setGeneratedRecoveryKey('')} className="text-slate-400 hover:text-white">
                   <X className="h-3.5 w-3.5" />
                 </button>
               </div>
               <p className="text-slate-300 mb-3">
-                Save this 16-character key in an offline vault. You can use this to recover your Program Manager account if you ever lose email access.
+                Save this 16-character key in an offline vault. You can use this to recover your Head of Programs account if you ever lose email access.
               </p>
               <div className="flex items-center justify-between rounded-lg bg-slate-950 border border-slate-800 p-2.5 font-mono text-sm text-amber-300 font-bold">
                 <span>{generatedRecoveryKey}</span>
@@ -549,7 +549,7 @@ export default function UserManagementModal({ isOpen, onClose, currentUserId, on
                 className="bg-slate-950 border border-slate-800 rounded-xl px-3 py-1.5 text-xs text-slate-300 focus:outline-none focus:border-indigo-500 transition"
               >
                 <option value="all">All Roles</option>
-                <option value="admin">Program Manager</option>
+                <option value="admin">Head of Programs</option>
                 <option value="manager">Operations Lead</option>
                 <option value="executive">Executive</option>
                 <option value="employee">Employee</option>
@@ -683,7 +683,7 @@ export default function UserManagementModal({ isOpen, onClose, currentUserId, on
                     <option value="employee">Employee</option>
                     <option value="manager">Operations Lead</option>
                     <option value="executive">Executive</option>
-                    <option value="admin">Program Manager</option>
+                    <option value="admin">Head of Programs</option>
                   </select>
                 </div>
               </div>
@@ -804,7 +804,7 @@ export default function UserManagementModal({ isOpen, onClose, currentUserId, on
                     <option value="employee">Employee</option>
                     <option value="manager">Operations Lead</option>
                     <option value="executive">Executive</option>
-                    <option value="admin">Program Manager</option>
+                    <option value="admin">Head of Programs</option>
                   </select>
                 </div>
               </div>

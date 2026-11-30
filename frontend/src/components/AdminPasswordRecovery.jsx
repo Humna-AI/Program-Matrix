@@ -75,7 +75,7 @@ export default function AdminPasswordRecovery({ initialStep = 'email', onNavigat
   const handleRequestCode = async (e) => {
     if (e) e.preventDefault();
     if (!email.trim()) {
-      setError('Please enter your Program Manager email address.');
+      setError('Please enter your Head of Programs email address.');
       return;
     }
 
@@ -176,7 +176,7 @@ export default function AdminPasswordRecovery({ initialStep = 'email', onNavigat
       const data = await res.json();
 
       if (!res.ok) {
-        throw new Error(data.error || 'Failed to update Program Manager password.');
+        throw new Error(data.error || 'Failed to update Head of Programs password.');
       }
 
       setSuccessMessage(data.message);
@@ -256,7 +256,7 @@ export default function AdminPasswordRecovery({ initialStep = 'email', onNavigat
           className="flex items-center gap-2 rounded-xl border border-slate-800 bg-slate-900/80 px-3.5 py-2 text-xs font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition duration-200"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
-          <span>Program Manager Login</span>
+          <span>Head of Programs Login</span>
         </button>
       </div>
 
@@ -334,15 +334,15 @@ export default function AdminPasswordRecovery({ initialStep = 'email', onNavigat
         {/* STEP 1: Enter Email Form */}
         {step === 'email' && (
           <div>
-            <h2 className="text-lg font-bold text-white mb-2 font-outfit">Enter Registered Program Manager Email</h2>
+            <h2 className="text-lg font-bold text-white mb-2 font-outfit">Enter Registered Head of Programs Email</h2>
             <p className="text-xs text-slate-400 mb-5 leading-relaxed">
-              Provide your Program Manager email address. If an account is verified, a secure 6-digit verification code will be dispatched immediately.
+              Provide your Head of Programs email address. If an account is verified, a secure 6-digit verification code will be dispatched immediately.
             </p>
 
             <form onSubmit={handleRequestCode} className="space-y-4">
               <div>
                 <label className="block text-xs font-medium text-slate-300 mb-1.5" htmlFor="recovery-email">
-                  Program Manager Email Address
+                  Head of Programs Email Address
                 </label>
                 <div className="relative">
                   <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-500">
@@ -470,9 +470,9 @@ export default function AdminPasswordRecovery({ initialStep = 'email', onNavigat
         {/* STEP 3: Create New Password */}
         {step === 'new-password' && (
           <div>
-            <h2 className="text-lg font-bold text-white mb-2 font-outfit">Create New Program Manager Password</h2>
+            <h2 className="text-lg font-bold text-white mb-2 font-outfit">Create New Head of Programs Password</h2>
             <p className="text-xs text-slate-400 mb-4 leading-relaxed">
-              Identity confirmed. Enter a strong, high-entropy password for your Program Manager account.
+              Identity confirmed. Enter a strong, high-entropy password for your Head of Programs account.
             </p>
 
             {/* Password Complexity Criteria Pills */}
@@ -561,7 +561,7 @@ export default function AdminPasswordRecovery({ initialStep = 'email', onNavigat
                 disabled={loading || !isPasswordValid || !passwordsMatch}
                 className="w-full rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold py-2.5 text-sm transition duration-200 shadow-lg shadow-emerald-600/20 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
               >
-                {loading ? 'Updating Password...' : 'Set New Program Manager Password'}
+                {loading ? 'Updating Password...' : 'Set New Head of Programs Password'}
               </button>
             </form>
           </div>
@@ -576,7 +576,7 @@ export default function AdminPasswordRecovery({ initialStep = 'email', onNavigat
 
             <h2 className="text-xl font-bold text-white mb-2 font-outfit">Password Updated Successfully</h2>
             <p className="text-xs sm:text-sm text-slate-300 mb-6 leading-relaxed">
-              Your Program Manager account credentials have been securely updated. All outstanding recovery sessions and prior tokens have been invalidated.
+              Your Head of Programs account credentials have been securely updated. All outstanding recovery sessions and prior tokens have been invalidated.
             </p>
 
             {newEmergencyKey && (
@@ -605,7 +605,7 @@ export default function AdminPasswordRecovery({ initialStep = 'email', onNavigat
               onClick={() => onNavigate('/admin-login')}
               className="w-full rounded-xl bg-gradient-to-r from-rose-600 to-indigo-600 hover:from-rose-500 hover:to-indigo-500 text-white font-semibold py-2.5 text-sm transition duration-200 shadow-lg shadow-indigo-600/20 cursor-pointer"
             >
-              Sign In to Program Manager Portal
+              Sign In to Head of Programs Portal
             </button>
           </div>
         )}
@@ -624,7 +624,7 @@ export default function AdminPasswordRecovery({ initialStep = 'email', onNavigat
             <form onSubmit={handleEmergencyRecovery} className="space-y-4">
               <div>
                 <label className="block text-xs font-medium text-slate-300 mb-1.5" htmlFor="em-email">
-                  Program Manager Email Address
+                  Head of Programs Email Address
                 </label>
                 <input
                   id="em-email"
@@ -696,7 +696,7 @@ export default function AdminPasswordRecovery({ initialStep = 'email', onNavigat
                 disabled={loading || !email || !recoveryKey || !isPasswordValid || !passwordsMatch}
                 className="w-full rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-semibold py-2.5 text-sm transition duration-200 shadow-lg shadow-rose-600/20 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
               >
-                {loading ? 'Recovering Account...' : 'Recover Program Manager Account'}
+                {loading ? 'Recovering Account...' : 'Recover Head of Programs Account'}
               </button>
             </form>
 
@@ -714,7 +714,7 @@ export default function AdminPasswordRecovery({ initialStep = 'email', onNavigat
                 onClick={() => onNavigate('/admin-login')}
                 className="text-slate-400 hover:text-white"
               >
-                Program Manager Login
+                Head of Programs Login
               </button>
             </div>
           </div>

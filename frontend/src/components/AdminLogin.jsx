@@ -27,7 +27,7 @@ export default function AdminLogin({ onNavigate }) {
       const data = await res.json();
 
       if (!res.ok) {
-        throw new Error(data.error || 'Program Manager authentication failed.');
+        throw new Error(data.error || 'Head of Programs authentication failed.');
       }
 
       // Refresh authentication profile in context
@@ -80,7 +80,7 @@ export default function AdminLogin({ onNavigate }) {
           </div>
         </div>
         <div className="mt-4 flex items-center gap-2">
-          <h1 className="text-3xl font-extrabold tracking-tight text-white font-outfit">Program Manager Portal</h1>
+          <h1 className="text-3xl font-extrabold tracking-tight text-white font-outfit">Head of Programs Portal</h1>
           <span className="rounded-md bg-rose-500/10 border border-rose-500/30 px-2 py-0.5 text-xs font-semibold text-rose-400 uppercase tracking-wider">
             Program Matrix
           </span>
@@ -92,7 +92,7 @@ export default function AdminLogin({ onNavigate }) {
       <div className="w-full max-w-md bg-slate-900/70 backdrop-blur-xl border border-slate-800/90 rounded-2xl p-8 shadow-2xl">
         <div className="mb-6 flex items-center justify-between border-b border-slate-800 pb-4">
           <div>
-            <h2 className="text-xl font-bold tracking-tight text-white font-outfit">Sign In as Program Manager</h2>
+            <h2 className="text-xl font-bold tracking-tight text-white font-outfit">Sign In as Head of Programs</h2>
             <p className="text-xs text-slate-400">Authorized personnel only</p>
           </div>
           <ShieldAlert className="h-5 w-5 text-rose-400" />
@@ -108,7 +108,7 @@ export default function AdminLogin({ onNavigate }) {
         <form className="space-y-5" onSubmit={handleSubmit}>
           <div>
             <label className="block text-sm font-medium text-slate-300 mb-1.5" htmlFor="admin-email">
-              Program Manager Email
+              Head of Programs Email
             </label>
             <div className="relative">
               <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-500">
@@ -167,7 +167,7 @@ export default function AdminLogin({ onNavigate }) {
             disabled={loading}
             className="w-full rounded-xl bg-gradient-to-r from-rose-600 to-indigo-600 hover:from-rose-500 hover:to-indigo-500 text-white font-semibold py-2.5 transition duration-200 shadow-lg shadow-rose-600/20 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
           >
-            {loading ? 'Authenticating Program Manager...' : 'Sign In as Program Manager'}
+            {loading ? 'Authenticating Head of Programs...' : 'Sign In as Head of Programs'}
           </button>
         </form>
 

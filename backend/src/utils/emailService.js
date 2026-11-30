@@ -74,14 +74,14 @@ export async function verifySmtpConnection() {
  * @param {string} options.code - 6-digit verification code
  * @param {number} [options.expiresInMinutes=10] - Code lifespan in minutes
  */
-export async function sendAdminPasswordRecoveryEmail({ to, adminName = 'Program Manager', code, expiresInMinutes = 10 }) {
+export async function sendAdminPasswordRecoveryEmail({ to, adminName = 'Head of Programs', code, expiresInMinutes = 10 }) {
   const fromEmail = process.env.EMAIL_FROM || '"Program Matrix Security" <noreply@example.com>';
-  const subject = `[Program Matrix] Program Manager Password Recovery Code: ${code}`;
+  const subject = `[Program Matrix] Head of Programs Password Recovery Code: ${code}`;
   
   const textContent = `
 Hello ${adminName},
 
-You recently requested a password recovery for your Program Manager account in the Program Matrix (Program & Project Tracking Management System).
+You recently requested a password recovery for your Head of Programs account in the Program Matrix (Program & Project Tracking Management System).
 
 Your 6-Digit Verification Code is:
 -------------------------
@@ -103,7 +103,7 @@ Program Matrix Security System
 <html>
 <head>
   <meta charset="utf-8">
-  <title>Program Manager Password Recovery</title>
+  <title>Head of Programs Password Recovery</title>
 </head>
 <body style="margin: 0; padding: 0; background-color: #0b0f19; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #e2e8f0;">
   <table width="100%" cellpadding="0" cellspacing="0" style="background-color: #0b0f19; padding: 40px 15px;">
@@ -124,7 +124,7 @@ Program Matrix Security System
             <td style="padding: 32px;">
               <p style="margin: 0 0 16px; font-size: 15px; color: #f3f4f6;">Hello <strong>${adminName}</strong>,</p>
               <p style="margin: 0 0 24px; font-size: 14px; line-height: 1.6; color: #9ca3af;">
-                A password recovery was initiated for your Program Manager account (<span style="color: #e5e7eb;">${to}</span>). Use the verification code below to authorize your password reset:
+                A password recovery was initiated for your Head of Programs account (<span style="color: #e5e7eb;">${to}</span>). Use the verification code below to authorize your password reset:
               </p>
               
               <!-- Code Box -->
@@ -187,7 +187,7 @@ Program Matrix Security System
   console.log('✉️  [EMAIL DISPATCH - DEVELOPMENT & TESTING FALLBACK]');
   console.log('----------------------------------------------------------------');
   console.log(`  To:           ${to}`);
-  console.log(`  Recipient:    ${adminName} (Program Manager)`);
+  console.log(`  Recipient:    ${adminName} (Head of Programs)`);
   console.log(`  Subject:      ${subject}`);
   console.log(`  🔑 CODE:      >>> ${code} <<<`);
   console.log(`  Expires In:   ${expiresInMinutes} minutes`);
