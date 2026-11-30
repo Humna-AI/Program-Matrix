@@ -85,7 +85,7 @@ function AppContent() {
             onClick={() => navigate('/admin-login')}
             className="text-slate-500 hover:text-slate-400 transition"
           >
-            Program Manager Portal
+            Head of Programs Portal
           </button>
         </div>
       </footer>
