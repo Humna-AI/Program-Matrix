@@ -66,10 +66,15 @@ export async function autoInitDatabase() {
     // Seed primary administrator if not yet present
     const existingAdmin = await prisma.user.findFirst({ where: { role: 'admin' } });
     if (!existingAdmin) {
-      const adminName = process.env.ADMIN_INITIAL_NAME || 'Admin';
-      const adminEmail = (process.env.ADMIN_INITIAL_EMAIL || 'admin@example.com').trim().toLowerCase();
-      const adminPassword = process.env.ADMIN_INITIAL_PASSWORD || 'CHANGE_ME_PASSWORD';
-      const adminRecoveryKey = process.env.ADMIN_INITIAL_RECOVERY_KEY || 'CHANGE_ME_RECOVERY_KEY';
+      const adminName = (process.env.ADMIN_INITIAL_NAME || 'Head of Programs').trim();
+      const adminEmail = (process.env.ADMIN_INITIAL_EMAIL || '').trim().toLowerCase();
+      const adminPassword = process.env.ADMIN_INITIAL_PASSWORD || '';
+      const adminRecoveryKey = (process.env.ADMIN_INITIAL_RECOVERY_KEY || '').trim();
+
+      if (!adminEmail || !adminPassword) {
+        console.warn('[DB Auto-Init] Skipping admin seed: set ADMIN_INITIAL_EMAIL and ADMIN_INITIAL_PASSWORD in environment.');
+        return;
+      }
 
       const admin = await prisma.user.create({
         data: {
@@ -80,13 +85,15 @@ export async function autoInitDatabase() {
         },
       });
 
-      await prisma.adminRecoveryKey.create({
-        data: {
-          adminId: admin.id,
-          keyHash: hashPassword(adminRecoveryKey),
-          isUsed: false,
-        },
-      });
+      if (adminRecoveryKey) {
+        await prisma.adminRecoveryKey.create({
+          data: {
+            adminId: admin.id,
+            keyHash: hashPassword(adminRecoveryKey),
+            isUsed: false,
+          },
+        });
+      }
 
       console.log(`[DB Auto-Init] Initialized primary Administrator: ${admin.email}`);
 

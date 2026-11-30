@@ -8,3 +8,6 @@ build/
 .next/
 .cache/
 *.log
+*.db
+*.sqlite
+*.sqlite3

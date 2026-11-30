@@ -41,15 +41,20 @@ const initialProjects = [
 ];
 
 async function main() {
-  // Admin credentials from environment with secure defaults
-  const adminName = process.env.ADMIN_INITIAL_NAME || 'Admin';
-  const adminEmail = (process.env.ADMIN_INITIAL_EMAIL || 'admin@example.com').trim().toLowerCase();
-  const adminPassword = process.env.ADMIN_INITIAL_PASSWORD || 'CHANGE_ME_PASSWORD';
-  const adminRecoveryKey = process.env.ADMIN_INITIAL_RECOVERY_KEY || 'CHANGE_ME_RECOVERY_KEY';
+  // Admin credentials loaded strictly from environment variables
+  const adminName = (process.env.ADMIN_INITIAL_NAME || 'Head of Programs').trim();
+  const adminEmail = (process.env.ADMIN_INITIAL_EMAIL || '').trim().toLowerCase();
+  const adminPassword = process.env.ADMIN_INITIAL_PASSWORD || '';
+  const adminRecoveryKey = (process.env.ADMIN_INITIAL_RECOVERY_KEY || '').trim();
 
   const existingAdmin = await prisma.user.findFirst({ where: { role: 'admin' } });
 
   if (!existingAdmin) {
+    if (!adminEmail || !adminPassword) {
+      console.warn('Skipping Administrator seed: ADMIN_INITIAL_EMAIL and ADMIN_INITIAL_PASSWORD must be set in environment.');
+      return;
+    }
+
     console.log('No Administrator found. Seeding primary Administrator account...');
     const admin = await prisma.user.create({
       data: {
@@ -60,13 +65,15 @@ async function main() {
       },
     });
 
-    await prisma.adminRecoveryKey.create({
-      data: {
-        adminId: admin.id,
-        keyHash: hashPassword(adminRecoveryKey),
-        isUsed: false,
-      },
-    });
+    if (adminRecoveryKey) {
+      await prisma.adminRecoveryKey.create({
+        data: {
+          adminId: admin.id,
+          keyHash: hashPassword(adminRecoveryKey),
+          isUsed: false,
+        },
+      });
+    }
 
     console.log(`Created Administrator: ${admin.email} (ID: ${admin.id})`);
 

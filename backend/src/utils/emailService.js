@@ -75,7 +75,7 @@ export async function verifySmtpConnection() {
  * @param {number} [options.expiresInMinutes=10] - Code lifespan in minutes
  */
 export async function sendAdminPasswordRecoveryEmail({ to, adminName = 'Head of Programs', code, expiresInMinutes = 10 }) {
-  const fromEmail = process.env.EMAIL_FROM || '"Program Matrix Security" <noreply@example.com>';
+  const fromEmail = process.env.EMAIL_FROM || process.env.SMTP_USER || '"Program Matrix Security" <noreply@example.com>';
   const subject = `[Program Matrix] Head of Programs Password Recovery Code: ${code}`;
   
   const textContent = `

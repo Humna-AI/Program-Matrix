@@ -3,7 +3,7 @@
  * SMTP Diagnostic & Verification Test Utility
  * 
  * Usage:
- *   node src/utils/testEmail.js [optionalRecipientEmail]
+ *   node src/utils/testEmail.js <recipientEmail>
  *   npm run test:email -- user@example.com
  */
 
@@ -25,7 +25,7 @@ async function runEmailTest() {
   const { SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, SMTP_SECURE, EMAIL_FROM } = process.env;
 
   console.log('Current SMTP Configuration in Environment:');
-  console.log(`  • Sender (EMAIL_FROM): ${EMAIL_FROM || 'noreply@example.com'}`);
+  console.log(`  • Sender (EMAIL_FROM): ${EMAIL_FROM || SMTP_USER || '(not set)'}`);
   console.log(`  • SMTP User:           ${SMTP_USER || '(not set)'}`);
   console.log(`  • SMTP Host:           ${SMTP_HOST || '(not set)'}`);
   console.log(`  • SMTP Port:           ${SMTP_PORT || '465'}`);
@@ -49,7 +49,11 @@ async function runEmailTest() {
     console.log(`✅ Success: ${verifyResult.message}\n`);
   }
 
-  const recipient = process.argv[2] || process.env.TEST_EMAIL_TO || 'user@example.com';
+  const recipient = process.argv[2] || process.env.TEST_EMAIL_TO;
+  if (!recipient) {
+    console.error('❌ Please provide a recipient email: npm run test:email -- user@example.com (or set TEST_EMAIL_TO in backend/.env)');
+    process.exit(1);
+  }
 
   console.log(`✉️  2. Dispatching Sample Test Password Recovery Code to: ${recipient}...`);
   const result = await sendAdminPasswordRecoveryEmail({
@@ -62,7 +66,7 @@ async function runEmailTest() {
   console.log('\n----------------------------------------------------------------');
   console.log(`Result Mode: ${result.mode}`);
   if (result.mode === 'smtp') {
-    console.log(`🎉 LIVE EMAIL DISPATCHED via noreply@example.com!`);
+    console.log(`🎉 LIVE EMAIL DISPATCHED via ${EMAIL_FROM || SMTP_USER || 'SMTP'}!`);
     console.log(`Message ID: ${result.messageId}`);
     console.log(`Please check the inbox and spam folder of ${recipient}.`);
   } else {
