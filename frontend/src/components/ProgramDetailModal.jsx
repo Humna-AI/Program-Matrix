@@ -73,10 +73,10 @@ export default function ProgramDetailModal({
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-0.5 rounded-full bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-300 border border-indigo-500/30 transition shadow-sm"
-                    title="Open Program Link"
+                    title="Open Program Document"
                   >
                     <ExternalLink className="h-3.5 w-3.5" />
-                    <span>Visit Link</span>
+                    <span>Program Document</span>
                   </a>
                 )}
               </div>
@@ -298,7 +298,7 @@ export default function ProgramDetailModal({
                                   className="inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-full bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-400 border border-indigo-500/20 transition"
                                 >
                                   <ExternalLink className="h-2.5 w-2.5" />
-                                  <span>Link</span>
+                                  <span>Project Document</span>
                                 </a>
                               )}
                             </div>
