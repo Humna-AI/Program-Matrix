@@ -7,6 +7,7 @@ import { fileURLToPath } from 'url';
 
 // Route Imports
 import authRoutes from './routes/auth.js';
+import programRoutes from './routes/programs.js';
 import projectRoutes from './routes/projects.js';
 import taskRoutes from './routes/tasks.js';
 import notificationRoutes from './routes/notifications.js';
@@ -42,6 +43,7 @@ app.get('/api/health', (req, res) => {
 
 // API Routes
 app.use('/api/auth', authRoutes);
+app.use('/api/programs', programRoutes);
 app.use('/api/projects', projectRoutes);
 app.use('/api/tasks', taskRoutes);
 app.use('/api/notifications', notificationRoutes);

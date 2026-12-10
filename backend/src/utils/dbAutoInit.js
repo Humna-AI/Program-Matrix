@@ -9,7 +9,7 @@ const __dirname = path.dirname(__filename);
 
 const hashPassword = (password) => crypto.createHash('sha256').update(password).digest('hex');
 
-const initialProjects = [
+const initialPrograms = [
   'D.E Temple Renovation',
   'Hyde-111 & 8855 Thailand',
   'WOHAVA',
@@ -35,6 +35,46 @@ const initialProjects = [
   'Atlantic Council',
 ];
 
+async function migrateLegacyProjectsToPrograms() {
+  const orphanProjects = await prisma.project.findMany({
+    where: { programId: null },
+    include: { tasks: { select: { id: true } } },
+  });
+
+  if (orphanProjects.length === 0) return;
+
+  console.log(`[DB Auto-Init] Migrating ${orphanProjects.length} top-level project(s) into Active Programs...`);
+  for (const proj of orphanProjects) {
+    let program = await prisma.program.findFirst({
+      where: { title: proj.title, createdById: proj.createdById },
+    });
+
+    if (!program) {
+      program = await prisma.program.create({
+        data: {
+          title: proj.title,
+          description: proj.description,
+          link: proj.link,
+          createdById: proj.createdById,
+          createdAt: proj.createdAt,
+        },
+      });
+    }
+
+    if (proj.tasks.length > 0) {
+      await prisma.project.update({
+        where: { id: proj.id },
+        data: { programId: program.id },
+      });
+    } else {
+      await prisma.project.delete({
+        where: { id: proj.id },
+      });
+    }
+  }
+  console.log('[DB Auto-Init] Legacy project-to-program migration completed.');
+}
+
 export async function autoInitDatabase() {
   const dbUrl = process.env.DATABASE_URL;
   if (!dbUrl) {
@@ -43,8 +83,10 @@ export async function autoInitDatabase() {
   }
 
   try {
-    // Check if tables exist by attempting a simple count
+    // Check if tables & new Program column exist
     await prisma.user.count();
+    await prisma.program.count();
+    await prisma.project.findFirst({ select: { programId: true } });
   } catch (tableErr) {
     console.log('[DB Auto-Init] Database tables not found. Provisioning schema with prisma db push...');
     try {
@@ -97,17 +139,19 @@ export async function autoInitDatabase() {
 
       console.log(`[DB Auto-Init] Initialized primary Administrator: ${admin.email}`);
 
-      for (const title of initialProjects) {
-        await prisma.project.create({
+      for (const title of initialPrograms) {
+        await prisma.program.create({
           data: {
             title,
-            description: `${title} initiative tracking and operations.`,
+            description: `${title} program tracking and operations.`,
             createdById: admin.id,
           },
         });
       }
-      console.log(`[DB Auto-Init] Initialized ${initialProjects.length} default projects.`);
+      console.log(`[DB Auto-Init] Initialized ${initialPrograms.length} default programs.`);
     }
+
+    await migrateLegacyProjectsToPrograms();
   } catch (seedErr) {
     console.warn('[DB Auto-Init] Notice during admin check:', seedErr.message);
   }

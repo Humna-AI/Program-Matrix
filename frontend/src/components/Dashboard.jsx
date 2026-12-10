@@ -4,10 +4,11 @@ import { useTheme } from '../context/ThemeContext';
 import { Chart as ChartJS, ArcElement, Tooltip, Legend } from 'chart.js';
 import { Doughnut } from 'react-chartjs-2';
 import { 
-  Folder, CheckCircle2, Clock, AlertTriangle, ListTodo, Plus, Calendar, User, AlignLeft, BarChart3, Users, ChevronRight, X, Trash2, Pencil, History, Filter, Search, RotateCcw, CalendarRange, ArrowUpDown, Tag, Sparkles, Check, ExternalLink, Link2, Globe, MessageSquare, MessageSquarePlus, Eye, ArrowRight, Layers
+  Folder, CheckCircle2, Clock, AlertTriangle, ListTodo, Plus, Calendar, User, AlignLeft, BarChart3, Users, ChevronRight, X, Trash2, Pencil, History, Filter, Search, RotateCcw, CalendarRange, ArrowUpDown, Tag, Sparkles, Check, ExternalLink, Link2, Globe, MessageSquare, MessageSquarePlus, Eye, ArrowRight, ArrowLeft, Layers
 } from 'lucide-react';
 import LinkifiedText from './LinkifiedText';
 import UserManagementModal from './UserManagementModal';
+import ProgramDetailModal from './ProgramDetailModal';
 import UserAvatar from './UserAvatar';
 
 ChartJS.register(ArcElement, Tooltip, Legend);
@@ -18,6 +19,7 @@ export default function Dashboard() {
   
   // Data states
   const [stats, setStats] = useState(null);
+  const [programs, setPrograms] = useState([]);
   const [projects, setProjects] = useState([]);
   const [tasks, setTasks] = useState([]);
   const [usersList, setUsersList] = useState([]);
@@ -33,11 +35,14 @@ export default function Dashboard() {
   const [dateField, setDateField] = useState('dueDate'); // 'dueDate' | 'createdAt'
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
+  const [programFilter, setProgramFilter] = useState('all');
   const [projectFilter, setProjectFilter] = useState('all');
   const [assigneeFilter, setAssigneeFilter] = useState('all');
   const [sortBy, setSortBy] = useState('dueDate_asc');
 
   // Modals state
+  const [isProgramModalOpen, setIsProgramModalOpen] = useState(false);
+  const [editingProgram, setEditingProgram] = useState(null);
   const [isProjectModalOpen, setIsProjectModalOpen] = useState(false);
   const [editingProject, setEditingProject] = useState(null);
   const [isTaskModalOpen, setIsTaskModalOpen] = useState(false);
@@ -46,14 +51,17 @@ export default function Dashboard() {
   const [feedbackInput, setFeedbackInput] = useState('');
   const [feedbackSaving, setFeedbackSaving] = useState(false);
 
-  // Dedicated Project Detail & Tasks Modal state
+  // Dedicated Program Detail & Project Detail Modals state
+  const [activeProgramModal, setActiveProgramModal] = useState(null);
   const [activeProjectModal, setActiveProjectModal] = useState(null);
   const [projectTaskFilter, setProjectTaskFilter] = useState('all');
   const [projectTaskSearch, setProjectTaskSearch] = useState('');
 
   // Form states
-  const [projectForm, setProjectForm] = useState({ title: '', description: '', link: '' });
+  const [programForm, setProgramForm] = useState({ title: '', description: '', link: '' });
+  const [projectForm, setProjectForm] = useState({ programId: '', title: '', description: '', link: '' });
   const [taskForm, setTaskForm] = useState({
+    programId: '',
     projectId: '',
     title: '',
     description: '',
@@ -68,14 +76,16 @@ export default function Dashboard() {
   const fetchData = async () => {
     try {
       setLoading(true);
-      const [statsRes, projectsRes, tasksRes, usersRes] = await Promise.all([
+      const [statsRes, programsRes, projectsRes, tasksRes, usersRes] = await Promise.all([
         fetch('/api/tasks/stats'),
+        fetch('/api/programs'),
         fetch('/api/projects'),
         user.role === 'executive' ? Promise.resolve(null) : fetch('/api/tasks'),
         user.role === 'executive' ? Promise.resolve(null) : fetch('/api/auth/users'),
       ]);
 
       if (statsRes.ok) setStats(await statsRes.json());
+      if (programsRes.ok) setPrograms(await programsRes.json());
       if (projectsRes.ok) setProjects(await projectsRes.json());
       if (tasksRes?.ok) setTasks(await tasksRes.json());
       if (usersRes?.ok) setUsersList(await usersRes.json());
@@ -90,17 +100,37 @@ export default function Dashboard() {
     fetchData();
   }, []);
 
-  // Open project detail modal with associated tasks
+  // Open program detail modal with its active projects
+  const handleOpenProgramDetails = (program) => {
+    setActiveProgramModal(program);
+  };
+
+  // Open project detail modal with associated activities
   const handleOpenProjectDetails = (project) => {
     setActiveProjectModal(project);
     setProjectTaskFilter('all');
     setProjectTaskSearch('');
   };
 
-  // Directly assign task for a specific project
+  // Open project creation modal, optionally scoped to a specific program
+  const handleOpenCreateProject = (program = null) => {
+    setEditingProject(null);
+    setProjectForm({
+      programId: program ? String(program.id) : '',
+      title: '',
+      description: '',
+      link: '',
+    });
+    setFormError('');
+    setFormSuccess('');
+    setIsProjectModalOpen(true);
+  };
+
+  // Directly assign activity for a specific project
   const handleOpenAssignTaskForProject = (project, e) => {
     if (e) e.stopPropagation();
     setTaskForm({
+      programId: project.programId ? String(project.programId) : '',
       projectId: String(project.id),
       title: '',
       description: '',
@@ -112,22 +142,136 @@ export default function Dashboard() {
     setIsTaskModalOpen(true);
   };
 
-  // Sync activeProjectModal when projects or tasks list updates
+  // Sync activeProgramModal and activeProjectModal when data updates
   useEffect(() => {
-    if (activeProjectModal) {
-      const updated = projects.find((p) => p.id === activeProjectModal.id);
-      if (updated) {
-        setActiveProjectModal(updated);
+    if (activeProgramModal) {
+      const updatedProgram = programs.find((p) => p.id === activeProgramModal.id);
+      if (updatedProgram) {
+        setActiveProgramModal(updatedProgram);
       }
     }
-  }, [projects, tasks]);
+    if (activeProjectModal) {
+      const updatedProject = projects.find((p) => p.id === activeProjectModal.id);
+      if (updatedProject) {
+        setActiveProjectModal(updatedProject);
+      }
+    }
+  }, [programs, projects, tasks]);
+
+  const handleCreateProgram = async (e) => {
+    e.preventDefault();
+    setFormError('');
+    setFormSuccess('');
+
+    if (!programForm.title.trim()) {
+      setFormError('Program title is required.');
+      return;
+    }
+
+    try {
+      const res = await fetch('/api/programs', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(programForm),
+      });
+
+      if (!res.ok) {
+        const errorData = await res.json();
+        throw new Error(errorData.error || 'Failed to create program.');
+      }
+
+      setFormSuccess('Program created successfully!');
+      setProgramForm({ title: '', description: '', link: '' });
+      setTimeout(() => {
+        setIsProgramModalOpen(false);
+        setFormSuccess('');
+        fetchData();
+      }, 700);
+    } catch (err) {
+      setFormError(err.message);
+    }
+  };
+
+  const handleOpenProgramEditor = (program) => {
+    setEditingProgram(program);
+    setProgramForm({
+      title: program.title || '',
+      description: program.description || '',
+      link: program.link || '',
+    });
+    setFormError('');
+    setFormSuccess('');
+    setIsProgramModalOpen(true);
+  };
+
+  const handleSaveProgram = async (e) => {
+    e.preventDefault();
+    setFormError('');
+    setFormSuccess('');
+
+    if (!programForm.title.trim()) {
+      setFormError('Program title is required.');
+      return;
+    }
+
+    try {
+      const res = await fetch(`/api/programs/${editingProgram.id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(programForm),
+      });
+
+      if (!res.ok) {
+        const errorData = await res.json();
+        throw new Error(errorData.error || 'Failed to update program.');
+      }
+
+      setFormSuccess('Program updated successfully!');
+      setTimeout(() => {
+        setIsProgramModalOpen(false);
+        setEditingProgram(null);
+        setFormSuccess('');
+        fetchData();
+      }, 700);
+    } catch (err) {
+      setFormError(err.message);
+    }
+  };
+
+  const handleDeleteProgram = async (programId) => {
+    if (!window.confirm('Are you sure you want to delete this program? All projects and activities inside it will be permanently deleted.')) {
+      return;
+    }
+
+    try {
+      const res = await fetch(`/api/programs/${programId}`, {
+        method: 'DELETE',
+      });
+
+      if (!res.ok) {
+        const errData = await res.json();
+        throw new Error(errData.error || 'Failed to delete program.');
+      }
+
+      if (activeProgramModal?.id === programId) {
+        setActiveProgramModal(null);
+      }
+      fetchData();
+    } catch (error) {
+      alert(error.message);
+    }
+  };
 
   const handleCreateProject = async (e) => {
     e.preventDefault();
     setFormError('');
     setFormSuccess('');
 
-    if (!projectForm.title) {
+    if (!projectForm.programId) {
+      setFormError('Please select a parent program.');
+      return;
+    }
+    if (!projectForm.title.trim()) {
       setFormError('Project title is required.');
       return;
     }
@@ -145,12 +289,12 @@ export default function Dashboard() {
       }
 
       setFormSuccess('Project created successfully!');
-      setProjectForm({ title: '', description: '', link: '' });
+      setProjectForm({ programId: projectForm.programId, title: '', description: '', link: '' });
       setTimeout(() => {
         setIsProjectModalOpen(false);
         setFormSuccess('');
         fetchData();
-      }, 1000);
+      }, 700);
     } catch (err) {
       setFormError(err.message);
     }
@@ -159,6 +303,7 @@ export default function Dashboard() {
   const handleOpenProjectEditor = (project) => {
     setEditingProject(project);
     setProjectForm({
+      programId: project.programId ? String(project.programId) : '',
       title: project.title || '',
       description: project.description || '',
       link: project.link || '',
@@ -217,16 +362,23 @@ export default function Dashboard() {
       const res = await fetch('/api/tasks', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(taskForm),
+        body: JSON.stringify({
+          projectId: taskForm.projectId,
+          title: taskForm.title,
+          description: taskForm.description,
+          assignedToId: taskForm.assignedToId,
+          dueDate: taskForm.dueDate,
+        }),
       });
 
       if (!res.ok) {
         const errorData = await res.json();
-        throw new Error(errorData.error || 'Failed to create task.');
+        throw new Error(errorData.error || 'Failed to assign activity.');
       }
 
-      setFormSuccess('Task assigned successfully!');
+      setFormSuccess('Activity assigned successfully!');
       setTaskForm({
+        programId: '',
         projectId: '',
         title: '',
         description: '',
@@ -237,14 +389,14 @@ export default function Dashboard() {
         setIsTaskModalOpen(false);
         setFormSuccess('');
         fetchData();
-      }, 1000);
+      }, 700);
     } catch (err) {
       setFormError(err.message);
     }
   };
 
   const handleDeleteProject = async (projectId) => {
-    if (!window.confirm("Are you sure you want to delete this project? All associated tasks will be permanently deleted.")) {
+    if (!window.confirm("Are you sure you want to delete this project? All associated activities will be permanently deleted.")) {
       return;
     }
 
@@ -258,6 +410,9 @@ export default function Dashboard() {
         throw new Error(errData.error || 'Failed to delete project.');
       }
 
+      if (activeProjectModal?.id === projectId) {
+        setActiveProjectModal(null);
+      }
       fetchData();
     } catch (error) {
       alert(error.message);
@@ -418,12 +573,13 @@ export default function Dashboard() {
     setDateField('dueDate');
     setSearchQuery('');
     setStatusFilter('all');
+    setProgramFilter('all');
     setProjectFilter('all');
     setAssigneeFilter('all');
     setSortBy('dueDate_asc');
   };
 
-  const hasActiveFilters = datePreset !== 'all' || startDate !== '' || endDate !== '' || searchQuery !== '' || statusFilter !== 'all' || projectFilter !== 'all' || assigneeFilter !== 'all';
+  const hasActiveFilters = datePreset !== 'all' || startDate !== '' || endDate !== '' || searchQuery !== '' || statusFilter !== 'all' || programFilter !== 'all' || projectFilter !== 'all' || assigneeFilter !== 'all';
 
   const datePresets = [
     { key: 'all', label: 'All Dates' },
@@ -491,7 +647,11 @@ export default function Dashboard() {
         }
       }
 
-      // 3. Project Filter
+      // 3. Program & Project Filters
+      if (programFilter !== 'all' && String(task.project?.programId) !== String(programFilter)) {
+        return false;
+      }
+
       if (projectFilter !== 'all' && String(task.projectId) !== String(projectFilter)) {
         return false;
       }
@@ -506,10 +666,11 @@ export default function Dashboard() {
         const q = searchQuery.toLowerCase();
         const matchesTitle = task.title?.toLowerCase().includes(q);
         const matchesDesc = task.description?.toLowerCase().includes(q);
+        const matchesProgram = task.project?.program?.title?.toLowerCase().includes(q);
         const matchesProject = task.project?.title?.toLowerCase().includes(q);
         const matchesAssignee = task.assignedTo?.name?.toLowerCase().includes(q);
         const matchesAssigner = task.assignedBy?.name?.toLowerCase().includes(q);
-        if (!matchesTitle && !matchesDesc && !matchesProject && !matchesAssignee && !matchesAssigner) {
+        if (!matchesTitle && !matchesDesc && !matchesProgram && !matchesProject && !matchesAssignee && !matchesAssigner) {
           return false;
         }
       }
@@ -535,7 +696,25 @@ export default function Dashboard() {
     });
 
     return list;
-  }, [tasks, datePreset, startDate, endDate, dateField, statusFilter, projectFilter, assigneeFilter, searchQuery, sortBy]);
+  }, [tasks, datePreset, startDate, endDate, dateField, statusFilter, programFilter, projectFilter, assigneeFilter, searchQuery, sortBy]);
+
+  // Projects belonging to the currently opened program modal
+  const activeProgramProjects = useMemo(() => {
+    if (!activeProgramModal) return [];
+    return projects.filter((p) => Number(p.programId) === Number(activeProgramModal.id));
+  }, [projects, activeProgramModal]);
+
+  // Projects available in the filter dropdown (scoped by programFilter when selected)
+  const filterableProjects = useMemo(() => {
+    if (programFilter === 'all') return projects;
+    return projects.filter((p) => String(p.programId) === String(programFilter));
+  }, [projects, programFilter]);
+
+  // Projects available in the Assign Activity modal (scoped by selected taskForm.programId)
+  const assignableModalProjects = useMemo(() => {
+    if (!taskForm.programId) return projects;
+    return projects.filter((p) => String(p.programId) === String(taskForm.programId));
+  }, [projects, taskForm.programId]);
 
   // Tasks specifically belonging to the currently opened project modal
   const activeProjectTasks = useMemo(() => {
@@ -632,9 +811,9 @@ export default function Dashboard() {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h2 className="text-3xl font-extrabold text-white tracking-tight font-outfit">Management Dashboard</h2>
-          <p className="text-slate-400 text-sm mt-0.5">Overview of team tasks, project health, and deadlines.</p>
+          <p className="text-slate-400 text-sm mt-0.5">Overview of active programs, projects, activities, and deadlines.</p>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           {user.role === 'admin' && (
             <button
               onClick={() => setIsUserManagementOpen(true)}
@@ -646,25 +825,41 @@ export default function Dashboard() {
           )}
 
           {(user.role === 'admin' || user.role === 'manager' || user.role === 'executive') && (
-            <button
-              onClick={() => {
-                setEditingProject(null);
-                setProjectForm({ title: '', description: '', link: '' });
-                setIsProjectModalOpen(true);
-              }}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 px-4 py-2 text-sm font-semibold transition cursor-pointer"
-            >
-              <Plus className="h-4.5 w-4.5" />
-              New Project
-            </button>
+            <>
+              <button
+                onClick={() => {
+                  setEditingProgram(null);
+                  setProgramForm({ title: '', description: '', link: '' });
+                  setFormError('');
+                  setFormSuccess('');
+                  setIsProgramModalOpen(true);
+                }}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 px-4 py-2 text-sm font-semibold transition cursor-pointer"
+              >
+                <Plus className="h-4.5 w-4.5" />
+                New Program
+              </button>
+              <button
+                onClick={() => handleOpenCreateProject(null)}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 px-4 py-2 text-sm font-semibold transition cursor-pointer"
+              >
+                <Plus className="h-4.5 w-4.5" />
+                New Project
+              </button>
+            </>
           )}
           {user.role !== 'executive' && (
             <button
-              onClick={() => setIsTaskModalOpen(true)}
+              onClick={() => {
+                setTaskForm({ programId: '', projectId: '', title: '', description: '', assignedToId: '', dueDate: '' });
+                setFormError('');
+                setFormSuccess('');
+                setIsTaskModalOpen(true);
+              }}
               className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-indigo-600 to-indigo-500 hover:from-indigo-500 hover:to-indigo-400 text-white px-4 py-2 text-sm font-semibold transition shadow-lg shadow-indigo-600/15 cursor-pointer"
             >
               <Plus className="h-4.5 w-4.5" />
-              Assign Task
+              Assign Activity
             </button>
           )}
         </div>
@@ -673,21 +868,22 @@ export default function Dashboard() {
       {/* Metric Cards grid */}
       {stats && (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-          {/* Total Projects */}
+          {/* Total Programs */}
           <div className="bg-slate-900/40 border border-slate-800/80 rounded-2xl p-6 flex items-center justify-between">
             <div>
-              <span className="text-slate-400 text-xs font-semibold uppercase tracking-wider">Total Projects</span>
-              <span className="block text-3xl font-bold text-white mt-1.5 font-outfit">{stats.totalProjects}</span>
+              <span className="text-slate-400 text-xs font-semibold uppercase tracking-wider">Total Programs</span>
+              <span className="block text-3xl font-bold text-white mt-1.5 font-outfit">{stats.totalPrograms ?? programs.length}</span>
+              <span className="text-[11px] text-slate-500 mt-0.5 block">{stats.totalProjects} Active Projects</span>
             </div>
             <div className="h-12 w-12 rounded-xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-blue-400">
-              <Folder className="h-6 w-6" />
+              <Layers className="h-6 w-6" />
             </div>
           </div>
 
-          {/* Active Tasks */}
+          {/* Active Activities */}
           <div className="bg-slate-900/40 border border-slate-800/80 rounded-2xl p-6 flex items-center justify-between">
             <div>
-              <span className="text-slate-400 text-xs font-semibold uppercase tracking-wider">Active Tasks</span>
+              <span className="text-slate-400 text-xs font-semibold uppercase tracking-wider">Active Activities</span>
               <span className="block text-3xl font-bold text-white mt-1.5 font-outfit">{stats.activeTasks}</span>
             </div>
             <div className="h-12 w-12 rounded-xl bg-orange-500/10 border border-orange-500/20 flex items-center justify-center text-orange-400">
@@ -706,10 +902,10 @@ export default function Dashboard() {
             </div>
           </div>
 
-          {/* Completed Tasks */}
+          {/* Completed Activities */}
           <div className="bg-slate-900/40 border border-slate-800/80 rounded-2xl p-6 flex items-center justify-between">
             <div>
-              <span className="text-slate-400 text-xs font-semibold uppercase tracking-wider">Completed Tasks</span>
+              <span className="text-slate-400 text-xs font-semibold uppercase tracking-wider">Completed Activities</span>
               <span className="block text-3xl font-bold text-white mt-1.5 font-outfit">{stats.completedTasks}</span>
             </div>
             <div className="h-12 w-12 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400">
@@ -719,23 +915,32 @@ export default function Dashboard() {
         </div>
       )}
 
-      {/* Projects first, followed by the chart */}
+      {/* Active Programs first, followed by the chart */}
       <div className="space-y-8">
         
-        {/* Projects List */}
+        {/* Programs List */}
         <div className="bg-slate-900/30 border border-slate-800/60 rounded-2xl p-6">
-          <h3 className="text-lg font-bold text-white mb-4 flex items-center gap-2 font-outfit">
-            <Folder className="h-5 w-5 text-indigo-400" />
-            Active Projects
-          </h3>
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+            <h3 className="text-lg font-bold text-white flex items-center gap-2 font-outfit">
+              <Layers className="h-5 w-5 text-indigo-400" />
+              Active Programs
+            </h3>
+            <span className="text-xs text-slate-400">
+              Open a program to view active projects, create a project, or assign an activity.
+            </span>
+          </div>
 
-          {projects.length === 0 ? (
+          {programs.length === 0 ? (
             <div className="text-center py-10 border border-dashed border-slate-800 rounded-xl">
-              <Folder className="mx-auto h-10 w-10 text-slate-600 mb-3" />
-              <p className="text-slate-400 text-sm">No projects created yet.</p>
+              <Layers className="mx-auto h-10 w-10 text-slate-600 mb-3" />
+              <p className="text-slate-400 text-sm">No active programs created yet.</p>
               {(user.role === 'admin' || user.role === 'manager' || user.role === 'executive') && (
                 <button
-                  onClick={() => setIsProjectModalOpen(true)}
+                  onClick={() => {
+                    setEditingProgram(null);
+                    setProgramForm({ title: '', description: '', link: '' });
+                    setIsProgramModalOpen(true);
+                  }}
                   className="mt-3 text-xs font-semibold text-indigo-400 hover:text-indigo-300 cursor-pointer"
                 >
                   Create one now &rarr;
@@ -744,38 +949,39 @@ export default function Dashboard() {
             </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-stretch">
-              {projects.map((project) => {
-                const canDeleteProject = (user.role === 'admin' && project.createdBy.role === 'admin') || (user.role === 'manager' && project.createdBy.id === user.id);
-                const canEditProject = canDeleteProject;
+              {programs.map((program) => {
+                const canDeleteProgram = (user.role === 'admin' && program.createdBy?.role === 'admin') || (user.role === 'manager' && program.createdBy?.id === user.id);
+                const canEditProgram = canDeleteProgram;
+                const progMetrics = program.metrics || { totalProjects: 0, totalTasks: 0, completedTasks: 0, overdueTasks: 0, progress: 0 };
                 return (
                   <div 
-                    key={project.id} 
-                    onClick={() => handleOpenProjectDetails(project)}
+                    key={program.id} 
+                    onClick={() => handleOpenProgramDetails(program)}
                     className="bg-slate-950/40 border border-slate-800/80 hover:border-indigo-500/60 hover:bg-slate-900/50 rounded-xl p-5 transition duration-200 relative group flex flex-col justify-between cursor-pointer shadow-sm hover:shadow-lg hover:shadow-indigo-500/5"
                   >
                     
-                    {/* Delete project button */}
-                    {canDeleteProject && (
+                    {/* Delete program button */}
+                    {canDeleteProgram && (
                       <button
                         onClick={(e) => {
                           e.stopPropagation();
-                          handleDeleteProject(project.id);
+                          handleDeleteProgram(program.id);
                         }}
-                        title="Delete Project"
+                        title="Delete Program"
                         className="absolute top-4 right-4 text-slate-500 hover:text-rose-500 opacity-0 group-hover:opacity-100 focus:opacity-100 transition duration-150 p-1.5 hover:bg-rose-500/10 rounded-lg cursor-pointer z-10"
                       >
                         <Trash2 className="h-4.5 w-4.5" />
                       </button>
                     )}
 
-                    {canEditProject && (
+                    {canEditProgram && (
                       <button
                         onClick={(e) => {
                           e.stopPropagation();
-                          handleOpenProjectEditor(project);
+                          handleOpenProgramEditor(program);
                         }}
-                        title="Edit Project"
-                        className={`absolute top-4 right-12 text-slate-500 hover:text-indigo-400 opacity-0 group-hover:opacity-100 focus:opacity-100 transition duration-150 p-1.5 hover:bg-indigo-500/10 rounded-lg cursor-pointer z-10`}
+                        title="Edit Program"
+                        className="absolute top-4 right-12 text-slate-500 hover:text-indigo-400 opacity-0 group-hover:opacity-100 focus:opacity-100 transition duration-150 p-1.5 hover:bg-indigo-500/10 rounded-lg cursor-pointer z-10"
                       >
                         <Pencil className="h-4 w-4" />
                       </button>
@@ -786,30 +992,30 @@ export default function Dashboard() {
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-2.5 flex-wrap">
                             <h4 className="font-semibold text-white text-base font-outfit group-hover:text-indigo-300 transition">
-                              {project.title}
+                              {program.title}
                             </h4>
-                            {project.link && (
+                            {program.link && (
                               <a
-                                href={project.link.startsWith('http://') || project.link.startsWith('https://') ? project.link : `https://${project.link}`}
+                                href={program.link.startsWith('http://') || program.link.startsWith('https://') ? program.link : `https://${program.link}`}
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 onClick={(e) => e.stopPropagation()}
                                 className="inline-flex items-center gap-1 text-xs font-medium px-2.5 py-0.5 rounded-full bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-400 hover:text-indigo-300 border border-indigo-500/20 hover:border-indigo-500/40 transition duration-150 shadow-sm"
-                                title={`Visit link: ${project.link}`}
+                                title={`Visit link: ${program.link}`}
                               >
                                 <ExternalLink className="h-3 w-3" />
-                                <span>Project Link</span>
+                                <span>Program Link</span>
                               </a>
                             )}
                           </div>
-                          {project.description && (
+                          {program.description && (
                             <div className="text-slate-400 text-xs mt-1 leading-relaxed line-clamp-2">
-                              <LinkifiedText text={project.description} />
+                              <LinkifiedText text={program.description} />
                             </div>
                           )}
                         </div>
                         <span className="text-xs font-bold text-slate-300 bg-slate-800 px-2 py-0.5 rounded-md shrink-0">
-                          {project.metrics.progress}%
+                          {progMetrics.progress}%
                         </span>
                       </div>
 
@@ -817,43 +1023,47 @@ export default function Dashboard() {
                       <div className="w-full bg-slate-850 h-2 rounded-full overflow-hidden mb-3">
                         <div 
                           className="bg-gradient-to-r from-indigo-500 to-purple-600 h-full rounded-full transition-all duration-500" 
-                          style={{ width: `${project.metrics.progress}%` }}
+                          style={{ width: `${progMetrics.progress}%` }}
                         ></div>
                       </div>
 
                       {/* Sub metrics info */}
-                      <div className="flex items-center gap-3 text-slate-500 text-xs">
-                        <span>Tasks: <strong className="text-slate-300">{project.metrics.totalTasks}</strong></span>
-                        <span>Done: <strong className="text-emerald-400">{project.metrics.completedTasks}</strong></span>
-                        {project.metrics.overdueTasks > 0 && (
-                          <span className="text-rose-400 font-medium">Overdue: {project.metrics.overdueTasks}</span>
+                      <div className="flex items-center flex-wrap gap-x-3 gap-y-1 text-slate-500 text-xs">
+                        <span>Projects: <strong className="text-indigo-300">{progMetrics.totalProjects}</strong></span>
+                        <span>Activities: <strong className="text-slate-300">{progMetrics.totalTasks}</strong></span>
+                        <span>Done: <strong className="text-emerald-400">{progMetrics.completedTasks}</strong></span>
+                        {progMetrics.overdueTasks > 0 && (
+                          <span className="text-rose-400 font-medium">Overdue: {progMetrics.overdueTasks}</span>
                         )}
                       </div>
                     </div>
 
-                    {/* Interactive Action Bar at Bottom of Project Card */}
+                    {/* Interactive Action Bar at Bottom of Program Card */}
                     <div className="pt-3 border-t border-slate-850/80 mt-3 flex items-center justify-between gap-2">
                       <button
                         type="button"
                         onClick={(e) => {
                           e.stopPropagation();
-                          handleOpenProjectDetails(project);
+                          handleOpenProgramDetails(program);
                         }}
                         className="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-400 hover:text-indigo-300 transition cursor-pointer"
                       >
                         <Eye className="h-3.5 w-3.5" />
-                        <span>Open & Tasks ({project.metrics.totalTasks})</span>
+                        <span>Open Projects ({progMetrics.totalProjects})</span>
                       </button>
 
-                      {user.role !== 'executive' && (
+                      {(user.role === 'admin' || user.role === 'manager' || user.role === 'executive') && (
                         <button
                           type="button"
-                          onClick={(e) => handleOpenAssignTaskForProject(project, e)}
-                          title="Directly assign task to this project"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleOpenCreateProject(program);
+                          }}
+                          title="Create project in this program"
                           className="inline-flex items-center gap-1 text-[11px] font-semibold bg-indigo-600/20 hover:bg-indigo-600 text-indigo-300 hover:text-white border border-indigo-500/30 hover:border-indigo-500 px-2.5 py-1 rounded-lg transition shadow-xs cursor-pointer"
                         >
                           <Plus className="h-3 w-3" />
-                          <span>Assign</span>
+                          <span>New Project</span>
                         </button>
                       )}
                     </div>
@@ -868,7 +1078,7 @@ export default function Dashboard() {
         <div className="bg-slate-900/30 border border-slate-800/60 rounded-2xl p-6 flex flex-col items-center">
           <h3 className="text-lg font-bold text-white mb-6 w-full text-left flex items-center gap-2 font-outfit">
             <BarChart3 className="h-5 w-5 text-indigo-400" />
-            Task Status Breakdown
+            Activity Status Breakdown
           </h3>
 
           <div className="relative w-full h-64 flex items-center justify-center">
@@ -877,12 +1087,12 @@ export default function Dashboard() {
             ) : (
               <div className="text-center text-slate-500 text-sm">
                 <ListTodo className="mx-auto h-10 w-10 text-slate-700 mb-3" />
-                No task statistics available.
+                No activity statistics available.
               </div>
             )}
             {stats && hasChartData && (
               <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none mt-[-25px]">
-                <span className="text-slate-500 text-xxs font-semibold uppercase tracking-widest">Total Tasks</span>
+                <span className="text-slate-500 text-xxs font-semibold uppercase tracking-widest">Total Activities</span>
                 <span className="text-3xl font-extrabold text-white mt-0.5 font-outfit">{stats.totalTasks}</span>
               </div>
             )}
@@ -892,7 +1102,7 @@ export default function Dashboard() {
       </div>
 
       {user.role !== 'executive' && (
-      /* Lower section: Tasks list table for managers/admins with Date & Category Filtering */
+      /* Lower section: Activities list table for managers/admins with Date & Category Filtering */
       <div className="bg-slate-900/30 border border-slate-800/60 rounded-2xl p-6 space-y-5">
         
         {/* Section Header & Active count */}
@@ -901,14 +1111,14 @@ export default function Dashboard() {
             <div className="flex items-center gap-2.5">
               <h3 className="text-xl font-bold text-white flex items-center gap-2 font-outfit">
                 <ListTodo className="h-5 w-5 text-indigo-400" />
-                All Tasks Overview
+                All Activities Overview
               </h3>
               <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">
-                {filteredTasks.length} of {tasks.length} {tasks.length === 1 ? 'task' : 'tasks'}
+                {filteredTasks.length} of {tasks.length} {tasks.length === 1 ? 'activity' : 'activities'}
               </span>
             </div>
             <p className="text-slate-400 text-xs mt-1">
-              Filter by due date, creation date, project, or status to monitor team deliverables.
+              Filter by due date, creation date, program, project, or status to monitor team deliverables.
             </p>
           </div>
 
@@ -980,7 +1190,7 @@ export default function Dashboard() {
           </div>
 
           {/* Row 2: Custom Date Range Pickers + Search & Filters */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-2.5 pt-2 border-t border-slate-850/60">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-2.5 pt-2 border-t border-slate-850/60">
             
             {/* Start Date */}
             <div>
@@ -1027,7 +1237,7 @@ export default function Dashboard() {
 
             {/* Status Filter */}
             <div>
-              <label className="block text-[11px] font-medium text-slate-400 mb-1">Task Status</label>
+              <label className="block text-[11px] font-medium text-slate-400 mb-1">Activity Status</label>
               <select
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
@@ -1041,6 +1251,24 @@ export default function Dashboard() {
               </select>
             </div>
 
+            {/* Program Filter */}
+            <div>
+              <label className="block text-[11px] font-medium text-slate-400 mb-1">Program</label>
+              <select
+                value={programFilter}
+                onChange={(e) => {
+                  setProgramFilter(e.target.value);
+                  setProjectFilter('all');
+                }}
+                className="w-full bg-slate-900/90 border border-slate-800 hover:border-slate-700 rounded-xl px-2.5 py-1.5 text-xs text-slate-300 focus:outline-none focus:border-indigo-500 transition cursor-pointer"
+              >
+                <option value="all">All Programs</option>
+                {programs.map((prog) => (
+                  <option key={prog.id} value={prog.id}>{prog.title}</option>
+                ))}
+              </select>
+            </div>
+
             {/* Project Filter */}
             <div>
               <label className="block text-[11px] font-medium text-slate-400 mb-1">Project</label>
@@ -1050,7 +1278,7 @@ export default function Dashboard() {
                 className="w-full bg-slate-900/90 border border-slate-800 hover:border-slate-700 rounded-xl px-2.5 py-1.5 text-xs text-slate-300 focus:outline-none focus:border-indigo-500 transition cursor-pointer"
               >
                 <option value="all">All Projects</option>
-                {projects.map((p) => (
+                {filterableProjects.map((p) => (
                   <option key={p.id} value={p.id}>{p.title}</option>
                 ))}
               </select>
@@ -1098,6 +1326,11 @@ export default function Dashboard() {
                   Status: {statusFilter.replace('_', ' ')}
                 </span>
               )}
+              {programFilter !== 'all' && (
+                <span className="text-[11px] font-medium bg-slate-800 text-slate-300 px-2 py-0.5 rounded-md border border-slate-700">
+                  Program: {programs.find(p => String(p.id) === String(programFilter))?.title || programFilter}
+                </span>
+              )}
               {projectFilter !== 'all' && (
                 <span className="text-[11px] font-medium bg-slate-800 text-slate-300 px-2 py-0.5 rounded-md border border-slate-700">
                   Project: {projects.find(p => String(p.id) === String(projectFilter))?.title || projectFilter}
@@ -1113,19 +1346,19 @@ export default function Dashboard() {
 
         </div>
 
-        {/* Task Table or Empty States */}
+        {/* Activities Table or Empty States */}
         {tasks.length === 0 ? (
           <div className="text-center py-10">
-            <p className="text-slate-500 text-sm">No tasks assigned yet.</p>
+            <p className="text-slate-500 text-sm">No activities assigned yet.</p>
           </div>
         ) : filteredTasks.length === 0 ? (
           <div className="text-center py-12 px-4 bg-slate-950/20 border border-dashed border-slate-850 rounded-xl space-y-3">
             <div className="h-10 w-10 mx-auto rounded-xl bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center text-indigo-400">
               <Calendar className="h-5 w-5" />
             </div>
-            <h4 className="text-base font-semibold text-white font-outfit">No tasks matched your date & filter criteria</h4>
+            <h4 className="text-base font-semibold text-white font-outfit">No activities matched your date & filter criteria</h4>
             <p className="text-xs text-slate-400 max-w-sm mx-auto">
-              There are no tasks matching the selected date range or status filters. Try adjusting your dates or reset all filters.
+              There are no activities matching the selected date range or status filters. Try adjusting your dates or reset all filters.
             </p>
             <button
               onClick={handleResetFilters}
@@ -1140,8 +1373,8 @@ export default function Dashboard() {
             <table className="w-full border-collapse text-left text-sm text-slate-300">
               <thead>
                 <tr className="border-b border-slate-850 text-slate-400 text-xs font-semibold uppercase tracking-wider bg-slate-950/20">
-                  <th className="py-3 px-4">Task Title</th>
-                  <th className="py-3 px-4">Project</th>
+                  <th className="py-3 px-4">Activity Title</th>
+                  <th className="py-3 px-4">Program / Project</th>
                   <th className="py-3 px-4">Assigned To</th>
                   <th className="py-3 px-4">Assigned By</th>
                   <th className="py-3 px-4">Due Date</th>
@@ -1227,7 +1460,16 @@ export default function Dashboard() {
                           </div>
                         )}
                       </td>
-                      <td className="py-3.5 px-4 text-slate-400">{task.project.title}</td>
+                      <td className="py-3.5 px-4 text-slate-400">
+                        <div className="flex flex-col">
+                          {task.project?.program?.title && (
+                            <span className="text-[11px] text-indigo-400 font-medium">
+                              {task.project.program.title}
+                            </span>
+                          )}
+                          <span className="text-slate-300">{task.project?.title}</span>
+                        </div>
+                      </td>
                       
                       {/* Inline re-assignment selector */}
                       <td className="py-3.5 px-4">
@@ -1311,9 +1553,77 @@ export default function Dashboard() {
       </div>
       )}
 
+      {/* ================= PROGRAM MODAL ================= */}
+      {isProgramModalOpen && (
+        <div className="fixed inset-0 z-[70] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+          <div className="bg-slate-900 border border-slate-800 w-full max-w-md rounded-2xl p-6 shadow-2xl space-y-4">
+            <div className="flex items-center justify-between">
+              <h3 className="text-xl font-bold text-white font-outfit">{editingProgram ? 'Edit Program' : 'Create New Program'}</h3>
+              <button 
+                onClick={() => {
+                  setIsProgramModalOpen(false);
+                  setEditingProgram(null);
+                }}
+                className="text-slate-400 hover:text-white transition cursor-pointer"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            {formError && <div className="text-xs text-rose-400 bg-rose-500/10 border border-rose-500/20 rounded-lg p-3">{formError}</div>}
+            {formSuccess && <div className="text-xs text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 rounded-lg p-3">{formSuccess}</div>}
+
+            <form onSubmit={editingProgram ? handleSaveProgram : handleCreateProgram} className="space-y-4">
+              <div>
+                <label className="block text-xs font-semibold text-slate-350 mb-1.5">Program Title</label>
+                <input
+                  type="text"
+                  required
+                  value={programForm.title}
+                  onChange={(e) => setProgramForm({ ...programForm, title: e.target.value })}
+                  placeholder="e.g. Digital Transformation Initiative"
+                  className="w-full bg-slate-950/60 border border-slate-850 rounded-xl py-2 px-3 text-slate-200 focus:outline-none focus:border-indigo-500 text-sm transition"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-slate-350 mb-1.5">Program Link / URL (Optional)</label>
+                <div className="relative">
+                  <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-500">
+                    <Globe className="h-4 w-4" />
+                  </div>
+                  <input
+                    type="url"
+                    value={programForm.link}
+                    onChange={(e) => setProgramForm({ ...programForm, link: e.target.value })}
+                    placeholder="https://example.com"
+                    className="w-full bg-slate-950/60 border border-slate-850 rounded-xl py-2 pl-9 pr-3 text-slate-200 focus:outline-none focus:border-indigo-500 text-sm transition"
+                  />
+                </div>
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-slate-350 mb-1.5">Description (Optional)</label>
+                <textarea
+                  value={programForm.description}
+                  onChange={(e) => setProgramForm({ ...programForm, description: e.target.value })}
+                  placeholder="Brief program mission details (URLs will be clickable)..."
+                  rows="3"
+                  className="w-full bg-slate-950/60 border border-slate-850 rounded-xl py-2 px-3 text-slate-200 focus:outline-none focus:border-indigo-500 text-sm transition"
+                />
+              </div>
+              <button
+                type="submit"
+                className="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-semibold py-2.5 rounded-xl text-sm transition duration-200 cursor-pointer"
+              >
+                {editingProgram ? 'Save Changes' : 'Create Program'}
+              </button>
+            </form>
+          </div>
+        </div>
+      )}
+
       {/* ================= PROJECT MODAL ================= */}
       {isProjectModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+        <div className="fixed inset-0 z-[70] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
           <div className="bg-slate-900 border border-slate-800 w-full max-w-md rounded-2xl p-6 shadow-2xl space-y-4">
             <div className="flex items-center justify-between">
               <h3 className="text-xl font-bold text-white font-outfit">{editingProject ? 'Edit Project' : 'Create New Project'}</h3>
@@ -1322,7 +1632,7 @@ export default function Dashboard() {
                   setIsProjectModalOpen(false);
                   setEditingProject(null);
                 }}
-                className="text-slate-400 hover:text-white transition"
+                className="text-slate-400 hover:text-white transition cursor-pointer"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -1332,6 +1642,22 @@ export default function Dashboard() {
             {formSuccess && <div className="text-xs text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 rounded-lg p-3">{formSuccess}</div>}
 
             <form onSubmit={editingProject ? handleSaveProject : handleCreateProject} className="space-y-4">
+              {!editingProject && (
+                <div>
+                  <label className="block text-xs font-semibold text-slate-350 mb-1.5">Parent Program</label>
+                  <select
+                    required
+                    value={projectForm.programId}
+                    onChange={(e) => setProjectForm({ ...projectForm, programId: e.target.value })}
+                    className="w-full bg-slate-950/60 border border-slate-850 rounded-xl py-2 px-3 text-slate-300 focus:outline-none focus:border-indigo-500 text-sm transition cursor-pointer"
+                  >
+                    <option value="">-- Choose Program --</option>
+                    {programs.map((prog) => (
+                      <option key={prog.id} value={prog.id}>{prog.title}</option>
+                    ))}
+                  </select>
+                </div>
+              )}
               <div>
                 <label className="block text-xs font-semibold text-slate-350 mb-1.5">Project Title</label>
                 <input
@@ -1370,7 +1696,7 @@ export default function Dashboard() {
               </div>
               <button
                 type="submit"
-                className="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-semibold py-2.5 rounded-xl text-sm transition duration-200"
+                className="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-semibold py-2.5 rounded-xl text-sm transition duration-200 cursor-pointer"
               >
                 {editingProject ? 'Save Changes' : 'Create Project'}
               </button>
@@ -1379,12 +1705,12 @@ export default function Dashboard() {
         </div>
       )}
 
-      {/* ================= TASK ASSIGNMENT MODAL ================= */}
+      {/* ================= ACTIVITY ASSIGNMENT MODAL ================= */}
       {isTaskModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+        <div className="fixed inset-0 z-[70] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
           <div className="bg-slate-900 border border-slate-800 w-full max-w-md rounded-2xl p-6 shadow-2xl space-y-4">
             <div className="flex items-center justify-between">
-              <h3 className="text-xl font-bold text-white font-outfit">Assign Team Task</h3>
+              <h3 className="text-xl font-bold text-white font-outfit">Assign Activity</h3>
               <button 
                 onClick={() => setIsTaskModalOpen(false)}
                 className="text-slate-400 hover:text-white transition cursor-pointer"
@@ -1399,28 +1725,75 @@ export default function Dashboard() {
             {taskForm.projectId && projects.find(p => String(p.id) === String(taskForm.projectId)) && (
               <div className="bg-indigo-500/10 border border-indigo-500/25 rounded-xl p-2.5 flex items-center gap-2 text-xs text-indigo-300">
                 <Folder className="h-4 w-4 text-indigo-400 shrink-0" />
-                <span>Assigning for Project: <strong className="text-white font-semibold">{projects.find(p => String(p.id) === String(taskForm.projectId))?.title}</strong></span>
+                <span>
+                  Assigning Activity for:{' '}
+                  <strong className="text-white font-semibold">
+                    {projects.find(p => String(p.id) === String(taskForm.projectId))?.program?.title
+                      ? `${projects.find(p => String(p.id) === String(taskForm.projectId))?.program?.title} / `
+                      : ''}
+                    {projects.find(p => String(p.id) === String(taskForm.projectId))?.title}
+                  </strong>
+                </span>
               </div>
             )}
 
             <form onSubmit={handleCreateTask} className="space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-slate-350 mb-1.5">Select Project</label>
+                <label className="block text-xs font-semibold text-slate-350 mb-1.5">Select Program</label>
                 <select
-                  required
-                  value={taskForm.projectId}
-                  onChange={(e) => setTaskForm({ ...taskForm, projectId: e.target.value })}
+                  value={taskForm.programId}
+                  onChange={(e) => setTaskForm({ ...taskForm, programId: e.target.value, projectId: '' })}
                   className="w-full bg-slate-950/60 border border-slate-850 rounded-xl py-2 px-3 text-slate-300 focus:outline-none focus:border-indigo-500 text-sm transition cursor-pointer"
                 >
-                  <option value="">-- Choose Project --</option>
-                  {projects.map(p => (
-                    <option key={p.id} value={p.id}>{p.title}</option>
+                  <option value="">-- All Programs --</option>
+                  {programs.map((prog) => (
+                    <option key={prog.id} value={prog.id}>{prog.title}</option>
                   ))}
                 </select>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-350 mb-1.5">Task Title</label>
+                <label className="block text-xs font-semibold text-slate-350 mb-1.5">Select Project</label>
+                <select
+                  required
+                  value={taskForm.projectId}
+                  onChange={(e) => {
+                    const selectedProj = projects.find(p => String(p.id) === String(e.target.value));
+                    setTaskForm({
+                      ...taskForm,
+                      projectId: e.target.value,
+                      programId: selectedProj?.programId ? String(selectedProj.programId) : taskForm.programId,
+                    });
+                  }}
+                  className="w-full bg-slate-950/60 border border-slate-850 rounded-xl py-2 px-3 text-slate-300 focus:outline-none focus:border-indigo-500 text-sm transition cursor-pointer"
+                >
+                  <option value="">-- Choose Project --</option>
+                  {assignableModalProjects.map(p => (
+                    <option key={p.id} value={p.id}>
+                      {p.title}{!taskForm.programId && p.program?.title ? ` (${p.program.title})` : ''}
+                    </option>
+                  ))}
+                </select>
+                {taskForm.programId && assignableModalProjects.length === 0 && (
+                  <p className="text-[11px] text-amber-400 mt-1">
+                    No projects in this program yet.{' '}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const targetProg = programs.find(pr => String(pr.id) === String(taskForm.programId));
+                        setIsTaskModalOpen(false);
+                        handleOpenCreateProject(targetProg || null);
+                      }}
+                      className="underline font-semibold hover:text-amber-300 cursor-pointer"
+                    >
+                      Create one now
+                    </button>
+                  </p>
+                )}
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-slate-350 mb-1.5">Activity Title</label>
                 <input
                   type="text"
                   required
@@ -1436,7 +1809,7 @@ export default function Dashboard() {
                 <textarea
                   value={taskForm.description}
                   onChange={(e) => setTaskForm({ ...taskForm, description: e.target.value })}
-                  placeholder="Details about task objectives..."
+                  placeholder="Details about activity objectives..."
                   rows="2.5"
                   className="w-full bg-slate-950/60 border border-slate-850 rounded-xl py-2 px-3 text-slate-200 focus:outline-none focus:border-indigo-500 text-sm transition"
                 />
@@ -1470,23 +1843,23 @@ export default function Dashboard() {
 
               <button
                 type="submit"
-                className="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-semibold py-2.5 rounded-xl text-sm transition duration-200"
+                className="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-semibold py-2.5 rounded-xl text-sm transition duration-200 cursor-pointer"
               >
-                Assign Task
+                Assign Activity
               </button>
             </form>
           </div>
         </div>
       )}
 
-      {/* ================= TASK FEEDBACK MODAL ================= */}
+      {/* ================= ACTIVITY FEEDBACK MODAL ================= */}
       {feedbackModalOpen && selectedTaskForFeedback && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+        <div className="fixed inset-0 z-[70] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
           <div className="bg-slate-900 border border-slate-800 w-full max-w-md rounded-2xl p-6 shadow-2xl space-y-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <MessageSquare className="h-5 w-5 text-indigo-400" />
-                <h3 className="text-xl font-bold text-white font-outfit">Task Feedback</h3>
+                <h3 className="text-xl font-bold text-white font-outfit">Activity Feedback</h3>
               </div>
               <button 
                 onClick={() => setFeedbackModalOpen(false)}
@@ -1497,7 +1870,7 @@ export default function Dashboard() {
             </div>
 
             <div className="bg-slate-950/60 border border-slate-850 rounded-xl p-3 text-xs space-y-1">
-              <p className="text-slate-400">Task: <strong className="text-white font-medium">{selectedTaskForFeedback.title}</strong></p>
+              <p className="text-slate-400">Activity: <strong className="text-white font-medium">{selectedTaskForFeedback.title}</strong></p>
               <p className="text-slate-400">Assigned To: <span className="text-slate-300">{selectedTaskForFeedback.assignedTo?.name}</span></p>
               <p className="text-slate-400">Project: <span className="text-slate-300">{selectedTaskForFeedback.project?.title}</span></p>
             </div>
@@ -1537,9 +1910,25 @@ export default function Dashboard() {
         </div>
       )}
 
-      {/* ================= PROJECT DETAILS & TASKS MODAL ================= */}
+      {/* ================= PROGRAM DETAILS & ACTIVE PROJECTS MODAL ================= */}
+      {activeProgramModal && (
+        <ProgramDetailModal
+          program={activeProgramModal}
+          projects={activeProgramProjects}
+          user={user}
+          onClose={() => setActiveProgramModal(null)}
+          onCreateProject={(prog) => handleOpenCreateProject(prog)}
+          onEditProject={(proj) => handleOpenProjectEditor(proj)}
+          onDeleteProject={(projId) => handleDeleteProject(projId)}
+          onOpenProject={(proj) => handleOpenProjectDetails(proj)}
+          onAssignActivity={(proj) => handleOpenAssignTaskForProject(proj)}
+          onEditProgram={(prog) => handleOpenProgramEditor(prog)}
+        />
+      )}
+
+      {/* ================= PROJECT DETAILS & ACTIVITIES MODAL ================= */}
       {activeProjectModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/80 backdrop-blur-md">
+        <div className="fixed inset-0 z-[60] flex items-center justify-center p-3 sm:p-6 bg-black/80 backdrop-blur-md">
           <div className="bg-slate-900 border border-slate-800 w-full max-w-5xl max-h-[90vh] rounded-2xl shadow-2xl flex flex-col overflow-hidden">
             
             {/* Modal Header */}
@@ -1550,6 +1939,11 @@ export default function Dashboard() {
                 </div>
                 <div>
                   <div className="flex items-center gap-2.5 flex-wrap">
+                    {activeProjectModal.program?.title && (
+                      <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">
+                        {activeProjectModal.program.title}
+                      </span>
+                    )}
                     <h3 className="text-xl sm:text-2xl font-bold text-white font-outfit tracking-tight">
                       {activeProjectModal.title}
                     </h3>
@@ -1569,20 +1963,30 @@ export default function Dashboard() {
                   <p className="text-xs text-slate-400 mt-1 flex items-center gap-2 flex-wrap">
                     <span>Created by <strong className="text-slate-200">{activeProjectModal.createdBy?.name || 'Admin'}</strong></span>
                     <span>•</span>
-                    <span className="text-slate-400">Total Tasks: <strong className="text-indigo-300">{activeProjectTasks.length}</strong></span>
+                    <span className="text-slate-400">Total Activities: <strong className="text-indigo-300">{activeProjectTasks.length}</strong></span>
                   </p>
                 </div>
               </div>
 
               {/* Action Controls in Header */}
               <div className="flex items-center gap-2.5 self-end sm:self-center">
+                {activeProgramModal && (
+                  <button
+                    onClick={() => setActiveProjectModal(null)}
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 px-3 py-2 text-xs font-medium transition cursor-pointer"
+                  >
+                    <ArrowLeft className="h-3.5 w-3.5 text-indigo-400" />
+                    <span>Back to Program</span>
+                  </button>
+                )}
+
                 {user.role !== 'executive' && (
                   <button
                     onClick={() => handleOpenAssignTaskForProject(activeProjectModal)}
                     className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-indigo-600 to-indigo-500 hover:from-indigo-500 hover:to-indigo-400 text-white px-3.5 py-2 text-xs sm:text-sm font-semibold transition shadow-lg shadow-indigo-600/20 cursor-pointer"
                   >
                     <Plus className="h-4 w-4" />
-                    <span>Assign Task</span>
+                    <span>Assign Activity</span>
                   </button>
                 )}
 
@@ -1648,7 +2052,7 @@ export default function Dashboard() {
                   {/* Metric counters */}
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-3 pt-3 border-t border-slate-850">
                     <div className="bg-slate-900/80 border border-slate-800 rounded-lg p-2.5 text-center">
-                      <span className="text-[10px] uppercase font-bold text-slate-400 block">Total Tasks</span>
+                      <span className="text-[10px] uppercase font-bold text-slate-400 block">Total Activities</span>
                       <span className="text-lg font-bold text-white font-outfit">{activeProjectTasks.length}</span>
                     </div>
                     <div className="bg-slate-900/80 border border-slate-800 rounded-lg p-2.5 text-center">
@@ -1673,16 +2077,16 @@ export default function Dashboard() {
                 </div>
               </div>
 
-              {/* Project Tasks Header & Filter Controls */}
+              {/* Project Activities Header & Filter Controls */}
               <div className="space-y-4">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b border-slate-800">
                   <div>
                     <h4 className="text-base font-bold text-white flex items-center gap-2 font-outfit">
                       <ListTodo className="h-4.5 w-4.5 text-indigo-400" />
-                      Tasks Assigned to {activeProjectModal.title}
+                      Activities Assigned to {activeProjectModal.title}
                     </h4>
                     <p className="text-xs text-slate-400 mt-0.5">
-                      Directly manage tasks, assign team members, and update deadlines.
+                      Directly manage activities, assign team members, and update deadlines.
                     </p>
                   </div>
 
@@ -1692,7 +2096,7 @@ export default function Dashboard() {
                       className="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-300 hover:text-white bg-indigo-600/20 hover:bg-indigo-600 border border-indigo-500/30 hover:border-indigo-500 px-3 py-1.5 rounded-xl transition shadow-xs cursor-pointer self-start sm:self-auto"
                     >
                       <Plus className="h-3.5 w-3.5" />
-                      <span>+ Assign Task to this Project</span>
+                      <span>+ Assign Activity to this Project</span>
                     </button>
                   )}
                 </div>
@@ -1704,7 +2108,7 @@ export default function Dashboard() {
                     <Search className="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-slate-500" />
                     <input
                       type="text"
-                      placeholder="Search tasks in this project..."
+                      placeholder="Search activities in this project..."
                       value={projectTaskSearch}
                       onChange={(e) => setProjectTaskSearch(e.target.value)}
                       className="w-full bg-slate-900 border border-slate-800 rounded-lg pl-8 pr-3 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-indigo-500 transition"
@@ -1735,14 +2139,14 @@ export default function Dashboard() {
                   </div>
                 </div>
 
-                {/* Tasks List for this project */}
+                {/* Activities List for this project */}
                 {filteredProjectTasks.length === 0 ? (
                   <div className="text-center py-12 bg-slate-950/20 border border-dashed border-slate-800 rounded-xl space-y-3">
                     <ListTodo className="mx-auto h-9 w-9 text-slate-600" />
                     <p className="text-slate-400 text-sm font-medium">
                       {activeProjectTasks.length === 0
-                        ? 'No tasks have been assigned to this project yet.'
-                        : 'No tasks match the selected filter or search keyword.'}
+                        ? 'No activities have been assigned to this project yet.'
+                        : 'No activities match the selected filter or search keyword.'}
                     </p>
                     {user.role !== 'executive' && (
                       <button
@@ -1750,7 +2154,7 @@ export default function Dashboard() {
                         className="inline-flex items-center gap-1.5 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-500 px-3.5 py-2 rounded-xl transition cursor-pointer shadow-sm"
                       >
                         <Plus className="h-4 w-4" />
-                        <span>Assign First Task to {activeProjectModal.title}</span>
+                        <span>Assign First Activity to {activeProjectModal.title}</span>
                       </button>
                     )}
                   </div>

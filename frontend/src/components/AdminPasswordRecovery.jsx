@@ -22,7 +22,7 @@ import {
 
 export default function AdminPasswordRecovery({ initialStep = 'email', onNavigate }) {
   const { theme, toggleTheme } = useTheme();
-  
+
   // Steps: 'email' | 'verify' | 'new-password' | 'success' | 'emergency'
   const [step, setStep] = useState(initialStep);
   const [email, setEmail] = useState('');
@@ -75,7 +75,7 @@ export default function AdminPasswordRecovery({ initialStep = 'email', onNavigat
   const handleRequestCode = async (e) => {
     if (e) e.preventDefault();
     if (!email.trim()) {
-      setError('Please enter your Head of Programs email address.');
+      setError('Please enter your email address.');
       return;
     }
 
@@ -248,7 +248,7 @@ export default function AdminPasswordRecovery({ initialStep = 'email', onNavigat
 
   return (
     <div className="relative flex min-h-screen flex-col items-center justify-center bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-slate-900 via-slate-950 to-black px-4 py-12 sm:px-6 lg:px-8 transition-colors duration-200">
-      
+
       {/* Navigation Top Bar */}
       <div className="absolute top-4 left-4 sm:top-6 sm:left-6">
         <button
@@ -290,32 +290,29 @@ export default function AdminPasswordRecovery({ initialStep = 'email', onNavigat
 
       {/* Main Container Card */}
       <div className="w-full max-w-lg bg-slate-900/70 backdrop-blur-xl border border-slate-800/90 rounded-2xl p-6 sm:p-8 shadow-2xl">
-        
+
         {/* Step Indicator Progress Bar */}
         {step !== 'emergency' && step !== 'success' && (
           <div className="mb-6 flex items-center justify-between border-b border-slate-800/80 pb-4">
             <div className="flex items-center gap-2">
-              <span className={`flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold ${
-                step === 'email' ? 'bg-indigo-600 text-white' : 'bg-emerald-600 text-white'
-              }`}>
+              <span className={`flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold ${step === 'email' ? 'bg-indigo-600 text-white' : 'bg-emerald-600 text-white'
+                }`}>
                 1
               </span>
               <span className="text-xs font-medium text-slate-300">Request</span>
             </div>
             <div className="h-0.5 w-6 bg-slate-800" />
             <div className="flex items-center gap-2">
-              <span className={`flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold ${
-                step === 'verify' ? 'bg-indigo-600 text-white' : step === 'new-password' ? 'bg-emerald-600 text-white' : 'bg-slate-800 text-slate-400'
-              }`}>
+              <span className={`flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold ${step === 'verify' ? 'bg-indigo-600 text-white' : step === 'new-password' ? 'bg-emerald-600 text-white' : 'bg-slate-800 text-slate-400'
+                }`}>
                 2
               </span>
               <span className="text-xs font-medium text-slate-300">Verify Code</span>
             </div>
             <div className="h-0.5 w-6 bg-slate-800" />
             <div className="flex items-center gap-2">
-              <span className={`flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold ${
-                step === 'new-password' ? 'bg-indigo-600 text-white' : 'bg-slate-800 text-slate-400'
-              }`}>
+              <span className={`flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold ${step === 'new-password' ? 'bg-indigo-600 text-white' : 'bg-slate-800 text-slate-400'
+                }`}>
                 3
               </span>
               <span className="text-xs font-medium text-slate-300">New Password</span>

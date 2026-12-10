@@ -34,6 +34,11 @@ export type AdminRecoveryKey = $Result.DefaultSelection<Prisma.$AdminRecoveryKey
  */
 export type SecurityAuditLog = $Result.DefaultSelection<Prisma.$SecurityAuditLogPayload>
 /**
+ * Model Program
+ * 
+ */
+export type Program = $Result.DefaultSelection<Prisma.$ProgramPayload>
+/**
  * Model Project
  * 
  */
@@ -216,6 +221,16 @@ export class PrismaClient<
     * ```
     */
   get securityAuditLog(): Prisma.SecurityAuditLogDelegate<ExtArgs>;
+
+  /**
+   * `prisma.program`: Exposes CRUD operations for the **Program** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more Programs
+    * const programs = await prisma.program.findMany()
+    * ```
+    */
+  get program(): Prisma.ProgramDelegate<ExtArgs>;
 
   /**
    * `prisma.project`: Exposes CRUD operations for the **Project** model.
@@ -701,6 +716,7 @@ export namespace Prisma {
     AdminPasswordReset: 'AdminPasswordReset',
     AdminRecoveryKey: 'AdminRecoveryKey',
     SecurityAuditLog: 'SecurityAuditLog',
+    Program: 'Program',
     Project: 'Project',
     Task: 'Task',
     TaskHistory: 'TaskHistory',
@@ -720,7 +736,7 @@ export namespace Prisma {
 
   export type TypeMap<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, ClientOptions = {}> = {
     meta: {
-      modelProps: "user" | "adminPasswordReset" | "adminRecoveryKey" | "securityAuditLog" | "project" | "task" | "taskHistory" | "notification"
+      modelProps: "user" | "adminPasswordReset" | "adminRecoveryKey" | "securityAuditLog" | "program" | "project" | "task" | "taskHistory" | "notification"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -1001,6 +1017,76 @@ export namespace Prisma {
           count: {
             args: Prisma.SecurityAuditLogCountArgs<ExtArgs>
             result: $Utils.Optional<SecurityAuditLogCountAggregateOutputType> | number
+          }
+        }
+      }
+      Program: {
+        payload: Prisma.$ProgramPayload<ExtArgs>
+        fields: Prisma.ProgramFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.ProgramFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ProgramPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.ProgramFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ProgramPayload>
+          }
+          findFirst: {
+            args: Prisma.ProgramFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ProgramPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.ProgramFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ProgramPayload>
+          }
+          findMany: {
+            args: Prisma.ProgramFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ProgramPayload>[]
+          }
+          create: {
+            args: Prisma.ProgramCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ProgramPayload>
+          }
+          createMany: {
+            args: Prisma.ProgramCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.ProgramCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ProgramPayload>[]
+          }
+          delete: {
+            args: Prisma.ProgramDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ProgramPayload>
+          }
+          update: {
+            args: Prisma.ProgramUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ProgramPayload>
+          }
+          deleteMany: {
+            args: Prisma.ProgramDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.ProgramUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          upsert: {
+            args: Prisma.ProgramUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ProgramPayload>
+          }
+          aggregate: {
+            args: Prisma.ProgramAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateProgram>
+          }
+          groupBy: {
+            args: Prisma.ProgramGroupByArgs<ExtArgs>
+            result: $Utils.Optional<ProgramGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.ProgramCountArgs<ExtArgs>
+            result: $Utils.Optional<ProgramCountAggregateOutputType> | number
           }
         }
       }
@@ -1445,6 +1531,7 @@ export namespace Prisma {
    */
 
   export type UserCountOutputType = {
+    programs: number
     projects: number
     assignedTasks: number
     createdTasks: number
@@ -1455,6 +1542,7 @@ export namespace Prisma {
   }
 
   export type UserCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    programs?: boolean | UserCountOutputTypeCountProgramsArgs
     projects?: boolean | UserCountOutputTypeCountProjectsArgs
     assignedTasks?: boolean | UserCountOutputTypeCountAssignedTasksArgs
     createdTasks?: boolean | UserCountOutputTypeCountCreatedTasksArgs
@@ -1473,6 +1561,13 @@ export namespace Prisma {
      * Select specific fields to fetch from the UserCountOutputType
      */
     select?: UserCountOutputTypeSelect<ExtArgs> | null
+  }
+
+  /**
+   * UserCountOutputType without action
+   */
+  export type UserCountOutputTypeCountProgramsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: ProgramWhereInput
   }
 
   /**
@@ -1522,6 +1617,37 @@ export namespace Prisma {
    */
   export type UserCountOutputTypeCountRecoveryKeysArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: AdminRecoveryKeyWhereInput
+  }
+
+
+  /**
+   * Count Type ProgramCountOutputType
+   */
+
+  export type ProgramCountOutputType = {
+    projects: number
+  }
+
+  export type ProgramCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    projects?: boolean | ProgramCountOutputTypeCountProjectsArgs
+  }
+
+  // Custom InputTypes
+  /**
+   * ProgramCountOutputType without action
+   */
+  export type ProgramCountOutputTypeDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ProgramCountOutputType
+     */
+    select?: ProgramCountOutputTypeSelect<ExtArgs> | null
+  }
+
+  /**
+   * ProgramCountOutputType without action
+   */
+  export type ProgramCountOutputTypeCountProjectsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: ProjectWhereInput
   }
 
 
@@ -1797,6 +1923,7 @@ export namespace Prisma {
     passwordHash?: boolean
     role?: boolean
     avatar?: boolean
+    programs?: boolean | User$programsArgs<ExtArgs>
     projects?: boolean | User$projectsArgs<ExtArgs>
     assignedTasks?: boolean | User$assignedTasksArgs<ExtArgs>
     createdTasks?: boolean | User$createdTasksArgs<ExtArgs>
@@ -1826,6 +1953,7 @@ export namespace Prisma {
   }
 
   export type UserInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    programs?: boolean | User$programsArgs<ExtArgs>
     projects?: boolean | User$projectsArgs<ExtArgs>
     assignedTasks?: boolean | User$assignedTasksArgs<ExtArgs>
     createdTasks?: boolean | User$createdTasksArgs<ExtArgs>
@@ -1840,6 +1968,7 @@ export namespace Prisma {
   export type $UserPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "User"
     objects: {
+      programs: Prisma.$ProgramPayload<ExtArgs>[]
       projects: Prisma.$ProjectPayload<ExtArgs>[]
       assignedTasks: Prisma.$TaskPayload<ExtArgs>[]
       createdTasks: Prisma.$TaskPayload<ExtArgs>[]
@@ -2219,6 +2348,7 @@ export namespace Prisma {
    */
   export interface Prisma__UserClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> extends Prisma.PrismaPromise<T> {
     readonly [Symbol.toStringTag]: "PrismaPromise"
+    programs<T extends User$programsArgs<ExtArgs> = {}>(args?: Subset<T, User$programsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ProgramPayload<ExtArgs>, T, "findMany"> | Null>
     projects<T extends User$projectsArgs<ExtArgs> = {}>(args?: Subset<T, User$projectsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ProjectPayload<ExtArgs>, T, "findMany"> | Null>
     assignedTasks<T extends User$assignedTasksArgs<ExtArgs> = {}>(args?: Subset<T, User$assignedTasksArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TaskPayload<ExtArgs>, T, "findMany"> | Null>
     createdTasks<T extends User$createdTasksArgs<ExtArgs> = {}>(args?: Subset<T, User$createdTasksArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TaskPayload<ExtArgs>, T, "findMany"> | Null>
@@ -2570,6 +2700,26 @@ export namespace Prisma {
      * Filter which Users to delete
      */
     where?: UserWhereInput
+  }
+
+  /**
+   * User.programs
+   */
+  export type User$programsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Program
+     */
+    select?: ProgramSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ProgramInclude<ExtArgs> | null
+    where?: ProgramWhereInput
+    orderBy?: ProgramOrderByWithRelationInput | ProgramOrderByWithRelationInput[]
+    cursor?: ProgramWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: ProgramScalarFieldEnum | ProgramScalarFieldEnum[]
   }
 
   /**
@@ -5656,6 +5806,1013 @@ export namespace Prisma {
 
 
   /**
+   * Model Program
+   */
+
+  export type AggregateProgram = {
+    _count: ProgramCountAggregateOutputType | null
+    _avg: ProgramAvgAggregateOutputType | null
+    _sum: ProgramSumAggregateOutputType | null
+    _min: ProgramMinAggregateOutputType | null
+    _max: ProgramMaxAggregateOutputType | null
+  }
+
+  export type ProgramAvgAggregateOutputType = {
+    id: number | null
+    createdById: number | null
+  }
+
+  export type ProgramSumAggregateOutputType = {
+    id: number | null
+    createdById: number | null
+  }
+
+  export type ProgramMinAggregateOutputType = {
+    id: number | null
+    title: string | null
+    description: string | null
+    link: string | null
+    createdById: number | null
+    createdAt: Date | null
+  }
+
+  export type ProgramMaxAggregateOutputType = {
+    id: number | null
+    title: string | null
+    description: string | null
+    link: string | null
+    createdById: number | null
+    createdAt: Date | null
+  }
+
+  export type ProgramCountAggregateOutputType = {
+    id: number
+    title: number
+    description: number
+    link: number
+    createdById: number
+    createdAt: number
+    _all: number
+  }
+
+
+  export type ProgramAvgAggregateInputType = {
+    id?: true
+    createdById?: true
+  }
+
+  export type ProgramSumAggregateInputType = {
+    id?: true
+    createdById?: true
+  }
+
+  export type ProgramMinAggregateInputType = {
+    id?: true
+    title?: true
+    description?: true
+    link?: true
+    createdById?: true
+    createdAt?: true
+  }
+
+  export type ProgramMaxAggregateInputType = {
+    id?: true
+    title?: true
+    description?: true
+    link?: true
+    createdById?: true
+    createdAt?: true
+  }
+
+  export type ProgramCountAggregateInputType = {
+    id?: true
+    title?: true
+    description?: true
+    link?: true
+    createdById?: true
+    createdAt?: true
+    _all?: true
+  }
+
+  export type ProgramAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which Program to aggregate.
+     */
+    where?: ProgramWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of Programs to fetch.
+     */
+    orderBy?: ProgramOrderByWithRelationInput | ProgramOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: ProgramWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` Programs from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` Programs.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned Programs
+    **/
+    _count?: true | ProgramCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: ProgramAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: ProgramSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: ProgramMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: ProgramMaxAggregateInputType
+  }
+
+  export type GetProgramAggregateType<T extends ProgramAggregateArgs> = {
+        [P in keyof T & keyof AggregateProgram]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateProgram[P]>
+      : GetScalarType<T[P], AggregateProgram[P]>
+  }
+
+
+
+
+  export type ProgramGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: ProgramWhereInput
+    orderBy?: ProgramOrderByWithAggregationInput | ProgramOrderByWithAggregationInput[]
+    by: ProgramScalarFieldEnum[] | ProgramScalarFieldEnum
+    having?: ProgramScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: ProgramCountAggregateInputType | true
+    _avg?: ProgramAvgAggregateInputType
+    _sum?: ProgramSumAggregateInputType
+    _min?: ProgramMinAggregateInputType
+    _max?: ProgramMaxAggregateInputType
+  }
+
+  export type ProgramGroupByOutputType = {
+    id: number
+    title: string
+    description: string | null
+    link: string | null
+    createdById: number
+    createdAt: Date
+    _count: ProgramCountAggregateOutputType | null
+    _avg: ProgramAvgAggregateOutputType | null
+    _sum: ProgramSumAggregateOutputType | null
+    _min: ProgramMinAggregateOutputType | null
+    _max: ProgramMaxAggregateOutputType | null
+  }
+
+  type GetProgramGroupByPayload<T extends ProgramGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<ProgramGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof ProgramGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], ProgramGroupByOutputType[P]>
+            : GetScalarType<T[P], ProgramGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type ProgramSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    title?: boolean
+    description?: boolean
+    link?: boolean
+    createdById?: boolean
+    createdAt?: boolean
+    createdBy?: boolean | UserDefaultArgs<ExtArgs>
+    projects?: boolean | Program$projectsArgs<ExtArgs>
+    _count?: boolean | ProgramCountOutputTypeDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["program"]>
+
+  export type ProgramSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    title?: boolean
+    description?: boolean
+    link?: boolean
+    createdById?: boolean
+    createdAt?: boolean
+    createdBy?: boolean | UserDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["program"]>
+
+  export type ProgramSelectScalar = {
+    id?: boolean
+    title?: boolean
+    description?: boolean
+    link?: boolean
+    createdById?: boolean
+    createdAt?: boolean
+  }
+
+  export type ProgramInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    createdBy?: boolean | UserDefaultArgs<ExtArgs>
+    projects?: boolean | Program$projectsArgs<ExtArgs>
+    _count?: boolean | ProgramCountOutputTypeDefaultArgs<ExtArgs>
+  }
+  export type ProgramIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    createdBy?: boolean | UserDefaultArgs<ExtArgs>
+  }
+
+  export type $ProgramPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "Program"
+    objects: {
+      createdBy: Prisma.$UserPayload<ExtArgs>
+      projects: Prisma.$ProjectPayload<ExtArgs>[]
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: number
+      title: string
+      description: string | null
+      link: string | null
+      createdById: number
+      createdAt: Date
+    }, ExtArgs["result"]["program"]>
+    composites: {}
+  }
+
+  type ProgramGetPayload<S extends boolean | null | undefined | ProgramDefaultArgs> = $Result.GetResult<Prisma.$ProgramPayload, S>
+
+  type ProgramCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = 
+    Omit<ProgramFindManyArgs, 'select' | 'include' | 'distinct'> & {
+      select?: ProgramCountAggregateInputType | true
+    }
+
+  export interface ProgramDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['Program'], meta: { name: 'Program' } }
+    /**
+     * Find zero or one Program that matches the filter.
+     * @param {ProgramFindUniqueArgs} args - Arguments to find a Program
+     * @example
+     * // Get one Program
+     * const program = await prisma.program.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends ProgramFindUniqueArgs>(args: SelectSubset<T, ProgramFindUniqueArgs<ExtArgs>>): Prisma__ProgramClient<$Result.GetResult<Prisma.$ProgramPayload<ExtArgs>, T, "findUnique"> | null, null, ExtArgs>
+
+    /**
+     * Find one Program that matches the filter or throw an error with `error.code='P2025'` 
+     * if no matches were found.
+     * @param {ProgramFindUniqueOrThrowArgs} args - Arguments to find a Program
+     * @example
+     * // Get one Program
+     * const program = await prisma.program.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends ProgramFindUniqueOrThrowArgs>(args: SelectSubset<T, ProgramFindUniqueOrThrowArgs<ExtArgs>>): Prisma__ProgramClient<$Result.GetResult<Prisma.$ProgramPayload<ExtArgs>, T, "findUniqueOrThrow">, never, ExtArgs>
+
+    /**
+     * Find the first Program that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ProgramFindFirstArgs} args - Arguments to find a Program
+     * @example
+     * // Get one Program
+     * const program = await prisma.program.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends ProgramFindFirstArgs>(args?: SelectSubset<T, ProgramFindFirstArgs<ExtArgs>>): Prisma__ProgramClient<$Result.GetResult<Prisma.$ProgramPayload<ExtArgs>, T, "findFirst"> | null, null, ExtArgs>
+
+    /**
+     * Find the first Program that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ProgramFindFirstOrThrowArgs} args - Arguments to find a Program
+     * @example
+     * // Get one Program
+     * const program = await prisma.program.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends ProgramFindFirstOrThrowArgs>(args?: SelectSubset<T, ProgramFindFirstOrThrowArgs<ExtArgs>>): Prisma__ProgramClient<$Result.GetResult<Prisma.$ProgramPayload<ExtArgs>, T, "findFirstOrThrow">, never, ExtArgs>
+
+    /**
+     * Find zero or more Programs that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ProgramFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all Programs
+     * const programs = await prisma.program.findMany()
+     * 
+     * // Get first 10 Programs
+     * const programs = await prisma.program.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const programWithIdOnly = await prisma.program.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends ProgramFindManyArgs>(args?: SelectSubset<T, ProgramFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ProgramPayload<ExtArgs>, T, "findMany">>
+
+    /**
+     * Create a Program.
+     * @param {ProgramCreateArgs} args - Arguments to create a Program.
+     * @example
+     * // Create one Program
+     * const Program = await prisma.program.create({
+     *   data: {
+     *     // ... data to create a Program
+     *   }
+     * })
+     * 
+     */
+    create<T extends ProgramCreateArgs>(args: SelectSubset<T, ProgramCreateArgs<ExtArgs>>): Prisma__ProgramClient<$Result.GetResult<Prisma.$ProgramPayload<ExtArgs>, T, "create">, never, ExtArgs>
+
+    /**
+     * Create many Programs.
+     * @param {ProgramCreateManyArgs} args - Arguments to create many Programs.
+     * @example
+     * // Create many Programs
+     * const program = await prisma.program.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends ProgramCreateManyArgs>(args?: SelectSubset<T, ProgramCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many Programs and returns the data saved in the database.
+     * @param {ProgramCreateManyAndReturnArgs} args - Arguments to create many Programs.
+     * @example
+     * // Create many Programs
+     * const program = await prisma.program.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many Programs and only return the `id`
+     * const programWithIdOnly = await prisma.program.createManyAndReturn({ 
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends ProgramCreateManyAndReturnArgs>(args?: SelectSubset<T, ProgramCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ProgramPayload<ExtArgs>, T, "createManyAndReturn">>
+
+    /**
+     * Delete a Program.
+     * @param {ProgramDeleteArgs} args - Arguments to delete one Program.
+     * @example
+     * // Delete one Program
+     * const Program = await prisma.program.delete({
+     *   where: {
+     *     // ... filter to delete one Program
+     *   }
+     * })
+     * 
+     */
+    delete<T extends ProgramDeleteArgs>(args: SelectSubset<T, ProgramDeleteArgs<ExtArgs>>): Prisma__ProgramClient<$Result.GetResult<Prisma.$ProgramPayload<ExtArgs>, T, "delete">, never, ExtArgs>
+
+    /**
+     * Update one Program.
+     * @param {ProgramUpdateArgs} args - Arguments to update one Program.
+     * @example
+     * // Update one Program
+     * const program = await prisma.program.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends ProgramUpdateArgs>(args: SelectSubset<T, ProgramUpdateArgs<ExtArgs>>): Prisma__ProgramClient<$Result.GetResult<Prisma.$ProgramPayload<ExtArgs>, T, "update">, never, ExtArgs>
+
+    /**
+     * Delete zero or more Programs.
+     * @param {ProgramDeleteManyArgs} args - Arguments to filter Programs to delete.
+     * @example
+     * // Delete a few Programs
+     * const { count } = await prisma.program.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends ProgramDeleteManyArgs>(args?: SelectSubset<T, ProgramDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more Programs.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ProgramUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many Programs
+     * const program = await prisma.program.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends ProgramUpdateManyArgs>(args: SelectSubset<T, ProgramUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create or update one Program.
+     * @param {ProgramUpsertArgs} args - Arguments to update or create a Program.
+     * @example
+     * // Update or create a Program
+     * const program = await prisma.program.upsert({
+     *   create: {
+     *     // ... data to create a Program
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the Program we want to update
+     *   }
+     * })
+     */
+    upsert<T extends ProgramUpsertArgs>(args: SelectSubset<T, ProgramUpsertArgs<ExtArgs>>): Prisma__ProgramClient<$Result.GetResult<Prisma.$ProgramPayload<ExtArgs>, T, "upsert">, never, ExtArgs>
+
+
+    /**
+     * Count the number of Programs.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ProgramCountArgs} args - Arguments to filter Programs to count.
+     * @example
+     * // Count the number of Programs
+     * const count = await prisma.program.count({
+     *   where: {
+     *     // ... the filter for the Programs we want to count
+     *   }
+     * })
+    **/
+    count<T extends ProgramCountArgs>(
+      args?: Subset<T, ProgramCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], ProgramCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a Program.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ProgramAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends ProgramAggregateArgs>(args: Subset<T, ProgramAggregateArgs>): Prisma.PrismaPromise<GetProgramAggregateType<T>>
+
+    /**
+     * Group by Program.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ProgramGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends ProgramGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: ProgramGroupByArgs['orderBy'] }
+        : { orderBy?: ProgramGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, ProgramGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetProgramGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the Program model
+   */
+  readonly fields: ProgramFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for Program.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__ProgramClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    createdBy<T extends UserDefaultArgs<ExtArgs> = {}>(args?: Subset<T, UserDefaultArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow"> | Null, Null, ExtArgs>
+    projects<T extends Program$projectsArgs<ExtArgs> = {}>(args?: Subset<T, Program$projectsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ProjectPayload<ExtArgs>, T, "findMany"> | Null>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the Program model
+   */ 
+  interface ProgramFieldRefs {
+    readonly id: FieldRef<"Program", 'Int'>
+    readonly title: FieldRef<"Program", 'String'>
+    readonly description: FieldRef<"Program", 'String'>
+    readonly link: FieldRef<"Program", 'String'>
+    readonly createdById: FieldRef<"Program", 'Int'>
+    readonly createdAt: FieldRef<"Program", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * Program findUnique
+   */
+  export type ProgramFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Program
+     */
+    select?: ProgramSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ProgramInclude<ExtArgs> | null
+    /**
+     * Filter, which Program to fetch.
+     */
+    where: ProgramWhereUniqueInput
+  }
+
+  /**
+   * Program findUniqueOrThrow
+   */
+  export type ProgramFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Program
+     */
+    select?: ProgramSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ProgramInclude<ExtArgs> | null
+    /**
+     * Filter, which Program to fetch.
+     */
+    where: ProgramWhereUniqueInput
+  }
+
+  /**
+   * Program findFirst
+   */
+  export type ProgramFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Program
+     */
+    select?: ProgramSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ProgramInclude<ExtArgs> | null
+    /**
+     * Filter, which Program to fetch.
+     */
+    where?: ProgramWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of Programs to fetch.
+     */
+    orderBy?: ProgramOrderByWithRelationInput | ProgramOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for Programs.
+     */
+    cursor?: ProgramWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` Programs from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` Programs.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of Programs.
+     */
+    distinct?: ProgramScalarFieldEnum | ProgramScalarFieldEnum[]
+  }
+
+  /**
+   * Program findFirstOrThrow
+   */
+  export type ProgramFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Program
+     */
+    select?: ProgramSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ProgramInclude<ExtArgs> | null
+    /**
+     * Filter, which Program to fetch.
+     */
+    where?: ProgramWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of Programs to fetch.
+     */
+    orderBy?: ProgramOrderByWithRelationInput | ProgramOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for Programs.
+     */
+    cursor?: ProgramWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` Programs from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` Programs.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of Programs.
+     */
+    distinct?: ProgramScalarFieldEnum | ProgramScalarFieldEnum[]
+  }
+
+  /**
+   * Program findMany
+   */
+  export type ProgramFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Program
+     */
+    select?: ProgramSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ProgramInclude<ExtArgs> | null
+    /**
+     * Filter, which Programs to fetch.
+     */
+    where?: ProgramWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of Programs to fetch.
+     */
+    orderBy?: ProgramOrderByWithRelationInput | ProgramOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing Programs.
+     */
+    cursor?: ProgramWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` Programs from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` Programs.
+     */
+    skip?: number
+    distinct?: ProgramScalarFieldEnum | ProgramScalarFieldEnum[]
+  }
+
+  /**
+   * Program create
+   */
+  export type ProgramCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Program
+     */
+    select?: ProgramSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ProgramInclude<ExtArgs> | null
+    /**
+     * The data needed to create a Program.
+     */
+    data: XOR<ProgramCreateInput, ProgramUncheckedCreateInput>
+  }
+
+  /**
+   * Program createMany
+   */
+  export type ProgramCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many Programs.
+     */
+    data: ProgramCreateManyInput | ProgramCreateManyInput[]
+  }
+
+  /**
+   * Program createManyAndReturn
+   */
+  export type ProgramCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Program
+     */
+    select?: ProgramSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * The data used to create many Programs.
+     */
+    data: ProgramCreateManyInput | ProgramCreateManyInput[]
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ProgramIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * Program update
+   */
+  export type ProgramUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Program
+     */
+    select?: ProgramSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ProgramInclude<ExtArgs> | null
+    /**
+     * The data needed to update a Program.
+     */
+    data: XOR<ProgramUpdateInput, ProgramUncheckedUpdateInput>
+    /**
+     * Choose, which Program to update.
+     */
+    where: ProgramWhereUniqueInput
+  }
+
+  /**
+   * Program updateMany
+   */
+  export type ProgramUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update Programs.
+     */
+    data: XOR<ProgramUpdateManyMutationInput, ProgramUncheckedUpdateManyInput>
+    /**
+     * Filter which Programs to update
+     */
+    where?: ProgramWhereInput
+  }
+
+  /**
+   * Program upsert
+   */
+  export type ProgramUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Program
+     */
+    select?: ProgramSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ProgramInclude<ExtArgs> | null
+    /**
+     * The filter to search for the Program to update in case it exists.
+     */
+    where: ProgramWhereUniqueInput
+    /**
+     * In case the Program found by the `where` argument doesn't exist, create a new Program with this data.
+     */
+    create: XOR<ProgramCreateInput, ProgramUncheckedCreateInput>
+    /**
+     * In case the Program was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<ProgramUpdateInput, ProgramUncheckedUpdateInput>
+  }
+
+  /**
+   * Program delete
+   */
+  export type ProgramDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Program
+     */
+    select?: ProgramSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ProgramInclude<ExtArgs> | null
+    /**
+     * Filter which Program to delete.
+     */
+    where: ProgramWhereUniqueInput
+  }
+
+  /**
+   * Program deleteMany
+   */
+  export type ProgramDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which Programs to delete
+     */
+    where?: ProgramWhereInput
+  }
+
+  /**
+   * Program.projects
+   */
+  export type Program$projectsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Project
+     */
+    select?: ProjectSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ProjectInclude<ExtArgs> | null
+    where?: ProjectWhereInput
+    orderBy?: ProjectOrderByWithRelationInput | ProjectOrderByWithRelationInput[]
+    cursor?: ProjectWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: ProjectScalarFieldEnum | ProjectScalarFieldEnum[]
+  }
+
+  /**
+   * Program without action
+   */
+  export type ProgramDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Program
+     */
+    select?: ProgramSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ProgramInclude<ExtArgs> | null
+  }
+
+
+  /**
    * Model Project
    */
 
@@ -5669,16 +6826,19 @@ export namespace Prisma {
 
   export type ProjectAvgAggregateOutputType = {
     id: number | null
+    programId: number | null
     createdById: number | null
   }
 
   export type ProjectSumAggregateOutputType = {
     id: number | null
+    programId: number | null
     createdById: number | null
   }
 
   export type ProjectMinAggregateOutputType = {
     id: number | null
+    programId: number | null
     title: string | null
     description: string | null
     link: string | null
@@ -5688,6 +6848,7 @@ export namespace Prisma {
 
   export type ProjectMaxAggregateOutputType = {
     id: number | null
+    programId: number | null
     title: string | null
     description: string | null
     link: string | null
@@ -5697,6 +6858,7 @@ export namespace Prisma {
 
   export type ProjectCountAggregateOutputType = {
     id: number
+    programId: number
     title: number
     description: number
     link: number
@@ -5708,16 +6870,19 @@ export namespace Prisma {
 
   export type ProjectAvgAggregateInputType = {
     id?: true
+    programId?: true
     createdById?: true
   }
 
   export type ProjectSumAggregateInputType = {
     id?: true
+    programId?: true
     createdById?: true
   }
 
   export type ProjectMinAggregateInputType = {
     id?: true
+    programId?: true
     title?: true
     description?: true
     link?: true
@@ -5727,6 +6892,7 @@ export namespace Prisma {
 
   export type ProjectMaxAggregateInputType = {
     id?: true
+    programId?: true
     title?: true
     description?: true
     link?: true
@@ -5736,6 +6902,7 @@ export namespace Prisma {
 
   export type ProjectCountAggregateInputType = {
     id?: true
+    programId?: true
     title?: true
     description?: true
     link?: true
@@ -5832,6 +6999,7 @@ export namespace Prisma {
 
   export type ProjectGroupByOutputType = {
     id: number
+    programId: number | null
     title: string
     description: string | null
     link: string | null
@@ -5860,11 +7028,13 @@ export namespace Prisma {
 
   export type ProjectSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
+    programId?: boolean
     title?: boolean
     description?: boolean
     link?: boolean
     createdById?: boolean
     createdAt?: boolean
+    program?: boolean | Project$programArgs<ExtArgs>
     createdBy?: boolean | UserDefaultArgs<ExtArgs>
     tasks?: boolean | Project$tasksArgs<ExtArgs>
     _count?: boolean | ProjectCountOutputTypeDefaultArgs<ExtArgs>
@@ -5872,16 +7042,19 @@ export namespace Prisma {
 
   export type ProjectSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
+    programId?: boolean
     title?: boolean
     description?: boolean
     link?: boolean
     createdById?: boolean
     createdAt?: boolean
+    program?: boolean | Project$programArgs<ExtArgs>
     createdBy?: boolean | UserDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["project"]>
 
   export type ProjectSelectScalar = {
     id?: boolean
+    programId?: boolean
     title?: boolean
     description?: boolean
     link?: boolean
@@ -5890,22 +7063,26 @@ export namespace Prisma {
   }
 
   export type ProjectInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    program?: boolean | Project$programArgs<ExtArgs>
     createdBy?: boolean | UserDefaultArgs<ExtArgs>
     tasks?: boolean | Project$tasksArgs<ExtArgs>
     _count?: boolean | ProjectCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type ProjectIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    program?: boolean | Project$programArgs<ExtArgs>
     createdBy?: boolean | UserDefaultArgs<ExtArgs>
   }
 
   export type $ProjectPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "Project"
     objects: {
+      program: Prisma.$ProgramPayload<ExtArgs> | null
       createdBy: Prisma.$UserPayload<ExtArgs>
       tasks: Prisma.$TaskPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: number
+      programId: number | null
       title: string
       description: string | null
       link: string | null
@@ -6275,6 +7452,7 @@ export namespace Prisma {
    */
   export interface Prisma__ProjectClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> extends Prisma.PrismaPromise<T> {
     readonly [Symbol.toStringTag]: "PrismaPromise"
+    program<T extends Project$programArgs<ExtArgs> = {}>(args?: Subset<T, Project$programArgs<ExtArgs>>): Prisma__ProgramClient<$Result.GetResult<Prisma.$ProgramPayload<ExtArgs>, T, "findUniqueOrThrow"> | null, null, ExtArgs>
     createdBy<T extends UserDefaultArgs<ExtArgs> = {}>(args?: Subset<T, UserDefaultArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow"> | Null, Null, ExtArgs>
     tasks<T extends Project$tasksArgs<ExtArgs> = {}>(args?: Subset<T, Project$tasksArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TaskPayload<ExtArgs>, T, "findMany"> | Null>
     /**
@@ -6307,6 +7485,7 @@ export namespace Prisma {
    */ 
   interface ProjectFieldRefs {
     readonly id: FieldRef<"Project", 'Int'>
+    readonly programId: FieldRef<"Project", 'Int'>
     readonly title: FieldRef<"Project", 'String'>
     readonly description: FieldRef<"Project", 'String'>
     readonly link: FieldRef<"Project", 'String'>
@@ -6625,6 +7804,21 @@ export namespace Prisma {
      * Filter which Projects to delete
      */
     where?: ProjectWhereInput
+  }
+
+  /**
+   * Project.program
+   */
+  export type Project$programArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Program
+     */
+    select?: ProgramSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ProgramInclude<ExtArgs> | null
+    where?: ProgramWhereInput
   }
 
   /**
@@ -9783,8 +10977,21 @@ export namespace Prisma {
   export type SecurityAuditLogScalarFieldEnum = (typeof SecurityAuditLogScalarFieldEnum)[keyof typeof SecurityAuditLogScalarFieldEnum]
 
 
+  export const ProgramScalarFieldEnum: {
+    id: 'id',
+    title: 'title',
+    description: 'description',
+    link: 'link',
+    createdById: 'createdById',
+    createdAt: 'createdAt'
+  };
+
+  export type ProgramScalarFieldEnum = (typeof ProgramScalarFieldEnum)[keyof typeof ProgramScalarFieldEnum]
+
+
   export const ProjectScalarFieldEnum: {
     id: 'id',
+    programId: 'programId',
     title: 'title',
     description: 'description',
     link: 'link',
@@ -9905,6 +11112,7 @@ export namespace Prisma {
     passwordHash?: StringFilter<"User"> | string
     role?: StringFilter<"User"> | string
     avatar?: StringNullableFilter<"User"> | string | null
+    programs?: ProgramListRelationFilter
     projects?: ProjectListRelationFilter
     assignedTasks?: TaskListRelationFilter
     createdTasks?: TaskListRelationFilter
@@ -9921,6 +11129,7 @@ export namespace Prisma {
     passwordHash?: SortOrder
     role?: SortOrder
     avatar?: SortOrderInput | SortOrder
+    programs?: ProgramOrderByRelationAggregateInput
     projects?: ProjectOrderByRelationAggregateInput
     assignedTasks?: TaskOrderByRelationAggregateInput
     createdTasks?: TaskOrderByRelationAggregateInput
@@ -9940,6 +11149,7 @@ export namespace Prisma {
     passwordHash?: StringFilter<"User"> | string
     role?: StringFilter<"User"> | string
     avatar?: StringNullableFilter<"User"> | string | null
+    programs?: ProgramListRelationFilter
     projects?: ProjectListRelationFilter
     assignedTasks?: TaskListRelationFilter
     createdTasks?: TaskListRelationFilter
@@ -10173,27 +11383,96 @@ export namespace Prisma {
     createdAt?: DateTimeWithAggregatesFilter<"SecurityAuditLog"> | Date | string
   }
 
-  export type ProjectWhereInput = {
-    AND?: ProjectWhereInput | ProjectWhereInput[]
-    OR?: ProjectWhereInput[]
-    NOT?: ProjectWhereInput | ProjectWhereInput[]
-    id?: IntFilter<"Project"> | number
-    title?: StringFilter<"Project"> | string
-    description?: StringNullableFilter<"Project"> | string | null
-    link?: StringNullableFilter<"Project"> | string | null
-    createdById?: IntFilter<"Project"> | number
-    createdAt?: DateTimeFilter<"Project"> | Date | string
+  export type ProgramWhereInput = {
+    AND?: ProgramWhereInput | ProgramWhereInput[]
+    OR?: ProgramWhereInput[]
+    NOT?: ProgramWhereInput | ProgramWhereInput[]
+    id?: IntFilter<"Program"> | number
+    title?: StringFilter<"Program"> | string
+    description?: StringNullableFilter<"Program"> | string | null
+    link?: StringNullableFilter<"Program"> | string | null
+    createdById?: IntFilter<"Program"> | number
+    createdAt?: DateTimeFilter<"Program"> | Date | string
     createdBy?: XOR<UserRelationFilter, UserWhereInput>
-    tasks?: TaskListRelationFilter
+    projects?: ProjectListRelationFilter
   }
 
-  export type ProjectOrderByWithRelationInput = {
+  export type ProgramOrderByWithRelationInput = {
     id?: SortOrder
     title?: SortOrder
     description?: SortOrderInput | SortOrder
     link?: SortOrderInput | SortOrder
     createdById?: SortOrder
     createdAt?: SortOrder
+    createdBy?: UserOrderByWithRelationInput
+    projects?: ProjectOrderByRelationAggregateInput
+  }
+
+  export type ProgramWhereUniqueInput = Prisma.AtLeast<{
+    id?: number
+    AND?: ProgramWhereInput | ProgramWhereInput[]
+    OR?: ProgramWhereInput[]
+    NOT?: ProgramWhereInput | ProgramWhereInput[]
+    title?: StringFilter<"Program"> | string
+    description?: StringNullableFilter<"Program"> | string | null
+    link?: StringNullableFilter<"Program"> | string | null
+    createdById?: IntFilter<"Program"> | number
+    createdAt?: DateTimeFilter<"Program"> | Date | string
+    createdBy?: XOR<UserRelationFilter, UserWhereInput>
+    projects?: ProjectListRelationFilter
+  }, "id">
+
+  export type ProgramOrderByWithAggregationInput = {
+    id?: SortOrder
+    title?: SortOrder
+    description?: SortOrderInput | SortOrder
+    link?: SortOrderInput | SortOrder
+    createdById?: SortOrder
+    createdAt?: SortOrder
+    _count?: ProgramCountOrderByAggregateInput
+    _avg?: ProgramAvgOrderByAggregateInput
+    _max?: ProgramMaxOrderByAggregateInput
+    _min?: ProgramMinOrderByAggregateInput
+    _sum?: ProgramSumOrderByAggregateInput
+  }
+
+  export type ProgramScalarWhereWithAggregatesInput = {
+    AND?: ProgramScalarWhereWithAggregatesInput | ProgramScalarWhereWithAggregatesInput[]
+    OR?: ProgramScalarWhereWithAggregatesInput[]
+    NOT?: ProgramScalarWhereWithAggregatesInput | ProgramScalarWhereWithAggregatesInput[]
+    id?: IntWithAggregatesFilter<"Program"> | number
+    title?: StringWithAggregatesFilter<"Program"> | string
+    description?: StringNullableWithAggregatesFilter<"Program"> | string | null
+    link?: StringNullableWithAggregatesFilter<"Program"> | string | null
+    createdById?: IntWithAggregatesFilter<"Program"> | number
+    createdAt?: DateTimeWithAggregatesFilter<"Program"> | Date | string
+  }
+
+  export type ProjectWhereInput = {
+    AND?: ProjectWhereInput | ProjectWhereInput[]
+    OR?: ProjectWhereInput[]
+    NOT?: ProjectWhereInput | ProjectWhereInput[]
+    id?: IntFilter<"Project"> | number
+    programId?: IntNullableFilter<"Project"> | number | null
+    title?: StringFilter<"Project"> | string
+    description?: StringNullableFilter<"Project"> | string | null
+    link?: StringNullableFilter<"Project"> | string | null
+    createdById?: IntFilter<"Project"> | number
+    createdAt?: DateTimeFilter<"Project"> | Date | string
+    program?: XOR<ProgramNullableRelationFilter, ProgramWhereInput> | null
+    createdBy?: XOR<UserRelationFilter, UserWhereInput>
+    tasks?: TaskListRelationFilter
+  }
+
+  export type ProjectOrderByWithRelationInput = {
+    id?: SortOrder
+    programId?: SortOrderInput | SortOrder
+    title?: SortOrder
+    description?: SortOrderInput | SortOrder
+    link?: SortOrderInput | SortOrder
+    createdById?: SortOrder
+    createdAt?: SortOrder
+    program?: ProgramOrderByWithRelationInput
     createdBy?: UserOrderByWithRelationInput
     tasks?: TaskOrderByRelationAggregateInput
   }
@@ -10203,17 +11482,20 @@ export namespace Prisma {
     AND?: ProjectWhereInput | ProjectWhereInput[]
     OR?: ProjectWhereInput[]
     NOT?: ProjectWhereInput | ProjectWhereInput[]
+    programId?: IntNullableFilter<"Project"> | number | null
     title?: StringFilter<"Project"> | string
     description?: StringNullableFilter<"Project"> | string | null
     link?: StringNullableFilter<"Project"> | string | null
     createdById?: IntFilter<"Project"> | number
     createdAt?: DateTimeFilter<"Project"> | Date | string
+    program?: XOR<ProgramNullableRelationFilter, ProgramWhereInput> | null
     createdBy?: XOR<UserRelationFilter, UserWhereInput>
     tasks?: TaskListRelationFilter
   }, "id">
 
   export type ProjectOrderByWithAggregationInput = {
     id?: SortOrder
+    programId?: SortOrderInput | SortOrder
     title?: SortOrder
     description?: SortOrderInput | SortOrder
     link?: SortOrderInput | SortOrder
@@ -10231,6 +11513,7 @@ export namespace Prisma {
     OR?: ProjectScalarWhereWithAggregatesInput[]
     NOT?: ProjectScalarWhereWithAggregatesInput | ProjectScalarWhereWithAggregatesInput[]
     id?: IntWithAggregatesFilter<"Project"> | number
+    programId?: IntNullableWithAggregatesFilter<"Project"> | number | null
     title?: StringWithAggregatesFilter<"Project"> | string
     description?: StringNullableWithAggregatesFilter<"Project"> | string | null
     link?: StringNullableWithAggregatesFilter<"Project"> | string | null
@@ -10467,6 +11750,7 @@ export namespace Prisma {
     passwordHash: string
     role: string
     avatar?: string | null
+    programs?: ProgramCreateNestedManyWithoutCreatedByInput
     projects?: ProjectCreateNestedManyWithoutCreatedByInput
     assignedTasks?: TaskCreateNestedManyWithoutAssignedToInput
     createdTasks?: TaskCreateNestedManyWithoutAssignedByInput
@@ -10483,6 +11767,7 @@ export namespace Prisma {
     passwordHash: string
     role: string
     avatar?: string | null
+    programs?: ProgramUncheckedCreateNestedManyWithoutCreatedByInput
     projects?: ProjectUncheckedCreateNestedManyWithoutCreatedByInput
     assignedTasks?: TaskUncheckedCreateNestedManyWithoutAssignedToInput
     createdTasks?: TaskUncheckedCreateNestedManyWithoutAssignedByInput
@@ -10498,6 +11783,7 @@ export namespace Prisma {
     passwordHash?: StringFieldUpdateOperationsInput | string
     role?: StringFieldUpdateOperationsInput | string
     avatar?: NullableStringFieldUpdateOperationsInput | string | null
+    programs?: ProgramUpdateManyWithoutCreatedByNestedInput
     projects?: ProjectUpdateManyWithoutCreatedByNestedInput
     assignedTasks?: TaskUpdateManyWithoutAssignedToNestedInput
     createdTasks?: TaskUpdateManyWithoutAssignedByNestedInput
@@ -10514,6 +11800,7 @@ export namespace Prisma {
     passwordHash?: StringFieldUpdateOperationsInput | string
     role?: StringFieldUpdateOperationsInput | string
     avatar?: NullableStringFieldUpdateOperationsInput | string | null
+    programs?: ProgramUncheckedUpdateManyWithoutCreatedByNestedInput
     projects?: ProjectUncheckedUpdateManyWithoutCreatedByNestedInput
     assignedTasks?: TaskUncheckedUpdateManyWithoutAssignedToNestedInput
     createdTasks?: TaskUncheckedUpdateManyWithoutAssignedByNestedInput
@@ -10748,17 +12035,82 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type ProgramCreateInput = {
+    title: string
+    description?: string | null
+    link?: string | null
+    createdAt?: Date | string
+    createdBy: UserCreateNestedOneWithoutProgramsInput
+    projects?: ProjectCreateNestedManyWithoutProgramInput
+  }
+
+  export type ProgramUncheckedCreateInput = {
+    id?: number
+    title: string
+    description?: string | null
+    link?: string | null
+    createdById: number
+    createdAt?: Date | string
+    projects?: ProjectUncheckedCreateNestedManyWithoutProgramInput
+  }
+
+  export type ProgramUpdateInput = {
+    title?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    link?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    createdBy?: UserUpdateOneRequiredWithoutProgramsNestedInput
+    projects?: ProjectUpdateManyWithoutProgramNestedInput
+  }
+
+  export type ProgramUncheckedUpdateInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    title?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    link?: NullableStringFieldUpdateOperationsInput | string | null
+    createdById?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    projects?: ProjectUncheckedUpdateManyWithoutProgramNestedInput
+  }
+
+  export type ProgramCreateManyInput = {
+    id?: number
+    title: string
+    description?: string | null
+    link?: string | null
+    createdById: number
+    createdAt?: Date | string
+  }
+
+  export type ProgramUpdateManyMutationInput = {
+    title?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    link?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ProgramUncheckedUpdateManyInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    title?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    link?: NullableStringFieldUpdateOperationsInput | string | null
+    createdById?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type ProjectCreateInput = {
     title: string
     description?: string | null
     link?: string | null
     createdAt?: Date | string
+    program?: ProgramCreateNestedOneWithoutProjectsInput
     createdBy: UserCreateNestedOneWithoutProjectsInput
     tasks?: TaskCreateNestedManyWithoutProjectInput
   }
 
   export type ProjectUncheckedCreateInput = {
     id?: number
+    programId?: number | null
     title: string
     description?: string | null
     link?: string | null
@@ -10772,12 +12124,14 @@ export namespace Prisma {
     description?: NullableStringFieldUpdateOperationsInput | string | null
     link?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    program?: ProgramUpdateOneWithoutProjectsNestedInput
     createdBy?: UserUpdateOneRequiredWithoutProjectsNestedInput
     tasks?: TaskUpdateManyWithoutProjectNestedInput
   }
 
   export type ProjectUncheckedUpdateInput = {
     id?: IntFieldUpdateOperationsInput | number
+    programId?: NullableIntFieldUpdateOperationsInput | number | null
     title?: StringFieldUpdateOperationsInput | string
     description?: NullableStringFieldUpdateOperationsInput | string | null
     link?: NullableStringFieldUpdateOperationsInput | string | null
@@ -10788,6 +12142,7 @@ export namespace Prisma {
 
   export type ProjectCreateManyInput = {
     id?: number
+    programId?: number | null
     title: string
     description?: string | null
     link?: string | null
@@ -10804,6 +12159,7 @@ export namespace Prisma {
 
   export type ProjectUncheckedUpdateManyInput = {
     id?: IntFieldUpdateOperationsInput | number
+    programId?: NullableIntFieldUpdateOperationsInput | number | null
     title?: StringFieldUpdateOperationsInput | string
     description?: NullableStringFieldUpdateOperationsInput | string | null
     link?: NullableStringFieldUpdateOperationsInput | string | null
@@ -11063,6 +12419,12 @@ export namespace Prisma {
     not?: NestedStringNullableFilter<$PrismaModel> | string | null
   }
 
+  export type ProgramListRelationFilter = {
+    every?: ProgramWhereInput
+    some?: ProgramWhereInput
+    none?: ProgramWhereInput
+  }
+
   export type ProjectListRelationFilter = {
     every?: ProjectWhereInput
     some?: ProjectWhereInput
@@ -11102,6 +12464,10 @@ export namespace Prisma {
   export type SortOrderInput = {
     sort: SortOrder
     nulls?: NullsOrder
+  }
+
+  export type ProgramOrderByRelationAggregateInput = {
+    _count?: SortOrder
   }
 
   export type ProjectOrderByRelationAggregateInput = {
@@ -11405,8 +12771,51 @@ export namespace Prisma {
     _max?: NestedIntNullableFilter<$PrismaModel>
   }
 
+  export type ProgramCountOrderByAggregateInput = {
+    id?: SortOrder
+    title?: SortOrder
+    description?: SortOrder
+    link?: SortOrder
+    createdById?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type ProgramAvgOrderByAggregateInput = {
+    id?: SortOrder
+    createdById?: SortOrder
+  }
+
+  export type ProgramMaxOrderByAggregateInput = {
+    id?: SortOrder
+    title?: SortOrder
+    description?: SortOrder
+    link?: SortOrder
+    createdById?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type ProgramMinOrderByAggregateInput = {
+    id?: SortOrder
+    title?: SortOrder
+    description?: SortOrder
+    link?: SortOrder
+    createdById?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type ProgramSumOrderByAggregateInput = {
+    id?: SortOrder
+    createdById?: SortOrder
+  }
+
+  export type ProgramNullableRelationFilter = {
+    is?: ProgramWhereInput | null
+    isNot?: ProgramWhereInput | null
+  }
+
   export type ProjectCountOrderByAggregateInput = {
     id?: SortOrder
+    programId?: SortOrder
     title?: SortOrder
     description?: SortOrder
     link?: SortOrder
@@ -11416,11 +12825,13 @@ export namespace Prisma {
 
   export type ProjectAvgOrderByAggregateInput = {
     id?: SortOrder
+    programId?: SortOrder
     createdById?: SortOrder
   }
 
   export type ProjectMaxOrderByAggregateInput = {
     id?: SortOrder
+    programId?: SortOrder
     title?: SortOrder
     description?: SortOrder
     link?: SortOrder
@@ -11430,6 +12841,7 @@ export namespace Prisma {
 
   export type ProjectMinOrderByAggregateInput = {
     id?: SortOrder
+    programId?: SortOrder
     title?: SortOrder
     description?: SortOrder
     link?: SortOrder
@@ -11439,6 +12851,7 @@ export namespace Prisma {
 
   export type ProjectSumOrderByAggregateInput = {
     id?: SortOrder
+    programId?: SortOrder
     createdById?: SortOrder
   }
 
@@ -11584,6 +12997,13 @@ export namespace Prisma {
     userId?: SortOrder
   }
 
+  export type ProgramCreateNestedManyWithoutCreatedByInput = {
+    create?: XOR<ProgramCreateWithoutCreatedByInput, ProgramUncheckedCreateWithoutCreatedByInput> | ProgramCreateWithoutCreatedByInput[] | ProgramUncheckedCreateWithoutCreatedByInput[]
+    connectOrCreate?: ProgramCreateOrConnectWithoutCreatedByInput | ProgramCreateOrConnectWithoutCreatedByInput[]
+    createMany?: ProgramCreateManyCreatedByInputEnvelope
+    connect?: ProgramWhereUniqueInput | ProgramWhereUniqueInput[]
+  }
+
   export type ProjectCreateNestedManyWithoutCreatedByInput = {
     create?: XOR<ProjectCreateWithoutCreatedByInput, ProjectUncheckedCreateWithoutCreatedByInput> | ProjectCreateWithoutCreatedByInput[] | ProjectUncheckedCreateWithoutCreatedByInput[]
     connectOrCreate?: ProjectCreateOrConnectWithoutCreatedByInput | ProjectCreateOrConnectWithoutCreatedByInput[]
@@ -11631,6 +13051,13 @@ export namespace Prisma {
     connectOrCreate?: AdminRecoveryKeyCreateOrConnectWithoutAdminInput | AdminRecoveryKeyCreateOrConnectWithoutAdminInput[]
     createMany?: AdminRecoveryKeyCreateManyAdminInputEnvelope
     connect?: AdminRecoveryKeyWhereUniqueInput | AdminRecoveryKeyWhereUniqueInput[]
+  }
+
+  export type ProgramUncheckedCreateNestedManyWithoutCreatedByInput = {
+    create?: XOR<ProgramCreateWithoutCreatedByInput, ProgramUncheckedCreateWithoutCreatedByInput> | ProgramCreateWithoutCreatedByInput[] | ProgramUncheckedCreateWithoutCreatedByInput[]
+    connectOrCreate?: ProgramCreateOrConnectWithoutCreatedByInput | ProgramCreateOrConnectWithoutCreatedByInput[]
+    createMany?: ProgramCreateManyCreatedByInputEnvelope
+    connect?: ProgramWhereUniqueInput | ProgramWhereUniqueInput[]
   }
 
   export type ProjectUncheckedCreateNestedManyWithoutCreatedByInput = {
@@ -11688,6 +13115,20 @@ export namespace Prisma {
 
   export type NullableStringFieldUpdateOperationsInput = {
     set?: string | null
+  }
+
+  export type ProgramUpdateManyWithoutCreatedByNestedInput = {
+    create?: XOR<ProgramCreateWithoutCreatedByInput, ProgramUncheckedCreateWithoutCreatedByInput> | ProgramCreateWithoutCreatedByInput[] | ProgramUncheckedCreateWithoutCreatedByInput[]
+    connectOrCreate?: ProgramCreateOrConnectWithoutCreatedByInput | ProgramCreateOrConnectWithoutCreatedByInput[]
+    upsert?: ProgramUpsertWithWhereUniqueWithoutCreatedByInput | ProgramUpsertWithWhereUniqueWithoutCreatedByInput[]
+    createMany?: ProgramCreateManyCreatedByInputEnvelope
+    set?: ProgramWhereUniqueInput | ProgramWhereUniqueInput[]
+    disconnect?: ProgramWhereUniqueInput | ProgramWhereUniqueInput[]
+    delete?: ProgramWhereUniqueInput | ProgramWhereUniqueInput[]
+    connect?: ProgramWhereUniqueInput | ProgramWhereUniqueInput[]
+    update?: ProgramUpdateWithWhereUniqueWithoutCreatedByInput | ProgramUpdateWithWhereUniqueWithoutCreatedByInput[]
+    updateMany?: ProgramUpdateManyWithWhereWithoutCreatedByInput | ProgramUpdateManyWithWhereWithoutCreatedByInput[]
+    deleteMany?: ProgramScalarWhereInput | ProgramScalarWhereInput[]
   }
 
   export type ProjectUpdateManyWithoutCreatedByNestedInput = {
@@ -11794,6 +13235,20 @@ export namespace Prisma {
     decrement?: number
     multiply?: number
     divide?: number
+  }
+
+  export type ProgramUncheckedUpdateManyWithoutCreatedByNestedInput = {
+    create?: XOR<ProgramCreateWithoutCreatedByInput, ProgramUncheckedCreateWithoutCreatedByInput> | ProgramCreateWithoutCreatedByInput[] | ProgramUncheckedCreateWithoutCreatedByInput[]
+    connectOrCreate?: ProgramCreateOrConnectWithoutCreatedByInput | ProgramCreateOrConnectWithoutCreatedByInput[]
+    upsert?: ProgramUpsertWithWhereUniqueWithoutCreatedByInput | ProgramUpsertWithWhereUniqueWithoutCreatedByInput[]
+    createMany?: ProgramCreateManyCreatedByInputEnvelope
+    set?: ProgramWhereUniqueInput | ProgramWhereUniqueInput[]
+    disconnect?: ProgramWhereUniqueInput | ProgramWhereUniqueInput[]
+    delete?: ProgramWhereUniqueInput | ProgramWhereUniqueInput[]
+    connect?: ProgramWhereUniqueInput | ProgramWhereUniqueInput[]
+    update?: ProgramUpdateWithWhereUniqueWithoutCreatedByInput | ProgramUpdateWithWhereUniqueWithoutCreatedByInput[]
+    updateMany?: ProgramUpdateManyWithWhereWithoutCreatedByInput | ProgramUpdateManyWithWhereWithoutCreatedByInput[]
+    deleteMany?: ProgramScalarWhereInput | ProgramScalarWhereInput[]
   }
 
   export type ProjectUncheckedUpdateManyWithoutCreatedByNestedInput = {
@@ -11938,6 +13393,68 @@ export namespace Prisma {
     divide?: number
   }
 
+  export type UserCreateNestedOneWithoutProgramsInput = {
+    create?: XOR<UserCreateWithoutProgramsInput, UserUncheckedCreateWithoutProgramsInput>
+    connectOrCreate?: UserCreateOrConnectWithoutProgramsInput
+    connect?: UserWhereUniqueInput
+  }
+
+  export type ProjectCreateNestedManyWithoutProgramInput = {
+    create?: XOR<ProjectCreateWithoutProgramInput, ProjectUncheckedCreateWithoutProgramInput> | ProjectCreateWithoutProgramInput[] | ProjectUncheckedCreateWithoutProgramInput[]
+    connectOrCreate?: ProjectCreateOrConnectWithoutProgramInput | ProjectCreateOrConnectWithoutProgramInput[]
+    createMany?: ProjectCreateManyProgramInputEnvelope
+    connect?: ProjectWhereUniqueInput | ProjectWhereUniqueInput[]
+  }
+
+  export type ProjectUncheckedCreateNestedManyWithoutProgramInput = {
+    create?: XOR<ProjectCreateWithoutProgramInput, ProjectUncheckedCreateWithoutProgramInput> | ProjectCreateWithoutProgramInput[] | ProjectUncheckedCreateWithoutProgramInput[]
+    connectOrCreate?: ProjectCreateOrConnectWithoutProgramInput | ProjectCreateOrConnectWithoutProgramInput[]
+    createMany?: ProjectCreateManyProgramInputEnvelope
+    connect?: ProjectWhereUniqueInput | ProjectWhereUniqueInput[]
+  }
+
+  export type UserUpdateOneRequiredWithoutProgramsNestedInput = {
+    create?: XOR<UserCreateWithoutProgramsInput, UserUncheckedCreateWithoutProgramsInput>
+    connectOrCreate?: UserCreateOrConnectWithoutProgramsInput
+    upsert?: UserUpsertWithoutProgramsInput
+    connect?: UserWhereUniqueInput
+    update?: XOR<XOR<UserUpdateToOneWithWhereWithoutProgramsInput, UserUpdateWithoutProgramsInput>, UserUncheckedUpdateWithoutProgramsInput>
+  }
+
+  export type ProjectUpdateManyWithoutProgramNestedInput = {
+    create?: XOR<ProjectCreateWithoutProgramInput, ProjectUncheckedCreateWithoutProgramInput> | ProjectCreateWithoutProgramInput[] | ProjectUncheckedCreateWithoutProgramInput[]
+    connectOrCreate?: ProjectCreateOrConnectWithoutProgramInput | ProjectCreateOrConnectWithoutProgramInput[]
+    upsert?: ProjectUpsertWithWhereUniqueWithoutProgramInput | ProjectUpsertWithWhereUniqueWithoutProgramInput[]
+    createMany?: ProjectCreateManyProgramInputEnvelope
+    set?: ProjectWhereUniqueInput | ProjectWhereUniqueInput[]
+    disconnect?: ProjectWhereUniqueInput | ProjectWhereUniqueInput[]
+    delete?: ProjectWhereUniqueInput | ProjectWhereUniqueInput[]
+    connect?: ProjectWhereUniqueInput | ProjectWhereUniqueInput[]
+    update?: ProjectUpdateWithWhereUniqueWithoutProgramInput | ProjectUpdateWithWhereUniqueWithoutProgramInput[]
+    updateMany?: ProjectUpdateManyWithWhereWithoutProgramInput | ProjectUpdateManyWithWhereWithoutProgramInput[]
+    deleteMany?: ProjectScalarWhereInput | ProjectScalarWhereInput[]
+  }
+
+  export type ProjectUncheckedUpdateManyWithoutProgramNestedInput = {
+    create?: XOR<ProjectCreateWithoutProgramInput, ProjectUncheckedCreateWithoutProgramInput> | ProjectCreateWithoutProgramInput[] | ProjectUncheckedCreateWithoutProgramInput[]
+    connectOrCreate?: ProjectCreateOrConnectWithoutProgramInput | ProjectCreateOrConnectWithoutProgramInput[]
+    upsert?: ProjectUpsertWithWhereUniqueWithoutProgramInput | ProjectUpsertWithWhereUniqueWithoutProgramInput[]
+    createMany?: ProjectCreateManyProgramInputEnvelope
+    set?: ProjectWhereUniqueInput | ProjectWhereUniqueInput[]
+    disconnect?: ProjectWhereUniqueInput | ProjectWhereUniqueInput[]
+    delete?: ProjectWhereUniqueInput | ProjectWhereUniqueInput[]
+    connect?: ProjectWhereUniqueInput | ProjectWhereUniqueInput[]
+    update?: ProjectUpdateWithWhereUniqueWithoutProgramInput | ProjectUpdateWithWhereUniqueWithoutProgramInput[]
+    updateMany?: ProjectUpdateManyWithWhereWithoutProgramInput | ProjectUpdateManyWithWhereWithoutProgramInput[]
+    deleteMany?: ProjectScalarWhereInput | ProjectScalarWhereInput[]
+  }
+
+  export type ProgramCreateNestedOneWithoutProjectsInput = {
+    create?: XOR<ProgramCreateWithoutProjectsInput, ProgramUncheckedCreateWithoutProjectsInput>
+    connectOrCreate?: ProgramCreateOrConnectWithoutProjectsInput
+    connect?: ProgramWhereUniqueInput
+  }
+
   export type UserCreateNestedOneWithoutProjectsInput = {
     create?: XOR<UserCreateWithoutProjectsInput, UserUncheckedCreateWithoutProjectsInput>
     connectOrCreate?: UserCreateOrConnectWithoutProjectsInput
@@ -11956,6 +13473,16 @@ export namespace Prisma {
     connectOrCreate?: TaskCreateOrConnectWithoutProjectInput | TaskCreateOrConnectWithoutProjectInput[]
     createMany?: TaskCreateManyProjectInputEnvelope
     connect?: TaskWhereUniqueInput | TaskWhereUniqueInput[]
+  }
+
+  export type ProgramUpdateOneWithoutProjectsNestedInput = {
+    create?: XOR<ProgramCreateWithoutProjectsInput, ProgramUncheckedCreateWithoutProjectsInput>
+    connectOrCreate?: ProgramCreateOrConnectWithoutProjectsInput
+    upsert?: ProgramUpsertWithoutProjectsInput
+    disconnect?: ProgramWhereInput | boolean
+    delete?: ProgramWhereInput | boolean
+    connect?: ProgramWhereUniqueInput
+    update?: XOR<XOR<ProgramUpdateToOneWithWhereWithoutProjectsInput, ProgramUpdateWithoutProjectsInput>, ProgramUncheckedUpdateWithoutProjectsInput>
   }
 
   export type UserUpdateOneRequiredWithoutProjectsNestedInput = {
@@ -12296,16 +13823,44 @@ export namespace Prisma {
     not?: NestedFloatNullableFilter<$PrismaModel> | number | null
   }
 
+  export type ProgramCreateWithoutCreatedByInput = {
+    title: string
+    description?: string | null
+    link?: string | null
+    createdAt?: Date | string
+    projects?: ProjectCreateNestedManyWithoutProgramInput
+  }
+
+  export type ProgramUncheckedCreateWithoutCreatedByInput = {
+    id?: number
+    title: string
+    description?: string | null
+    link?: string | null
+    createdAt?: Date | string
+    projects?: ProjectUncheckedCreateNestedManyWithoutProgramInput
+  }
+
+  export type ProgramCreateOrConnectWithoutCreatedByInput = {
+    where: ProgramWhereUniqueInput
+    create: XOR<ProgramCreateWithoutCreatedByInput, ProgramUncheckedCreateWithoutCreatedByInput>
+  }
+
+  export type ProgramCreateManyCreatedByInputEnvelope = {
+    data: ProgramCreateManyCreatedByInput | ProgramCreateManyCreatedByInput[]
+  }
+
   export type ProjectCreateWithoutCreatedByInput = {
     title: string
     description?: string | null
     link?: string | null
     createdAt?: Date | string
+    program?: ProgramCreateNestedOneWithoutProjectsInput
     tasks?: TaskCreateNestedManyWithoutProjectInput
   }
 
   export type ProjectUncheckedCreateWithoutCreatedByInput = {
     id?: number
+    programId?: number | null
     title: string
     description?: string | null
     link?: string | null
@@ -12492,6 +14047,34 @@ export namespace Prisma {
     data: AdminRecoveryKeyCreateManyAdminInput | AdminRecoveryKeyCreateManyAdminInput[]
   }
 
+  export type ProgramUpsertWithWhereUniqueWithoutCreatedByInput = {
+    where: ProgramWhereUniqueInput
+    update: XOR<ProgramUpdateWithoutCreatedByInput, ProgramUncheckedUpdateWithoutCreatedByInput>
+    create: XOR<ProgramCreateWithoutCreatedByInput, ProgramUncheckedCreateWithoutCreatedByInput>
+  }
+
+  export type ProgramUpdateWithWhereUniqueWithoutCreatedByInput = {
+    where: ProgramWhereUniqueInput
+    data: XOR<ProgramUpdateWithoutCreatedByInput, ProgramUncheckedUpdateWithoutCreatedByInput>
+  }
+
+  export type ProgramUpdateManyWithWhereWithoutCreatedByInput = {
+    where: ProgramScalarWhereInput
+    data: XOR<ProgramUpdateManyMutationInput, ProgramUncheckedUpdateManyWithoutCreatedByInput>
+  }
+
+  export type ProgramScalarWhereInput = {
+    AND?: ProgramScalarWhereInput | ProgramScalarWhereInput[]
+    OR?: ProgramScalarWhereInput[]
+    NOT?: ProgramScalarWhereInput | ProgramScalarWhereInput[]
+    id?: IntFilter<"Program"> | number
+    title?: StringFilter<"Program"> | string
+    description?: StringNullableFilter<"Program"> | string | null
+    link?: StringNullableFilter<"Program"> | string | null
+    createdById?: IntFilter<"Program"> | number
+    createdAt?: DateTimeFilter<"Program"> | Date | string
+  }
+
   export type ProjectUpsertWithWhereUniqueWithoutCreatedByInput = {
     where: ProjectWhereUniqueInput
     update: XOR<ProjectUpdateWithoutCreatedByInput, ProjectUncheckedUpdateWithoutCreatedByInput>
@@ -12513,6 +14096,7 @@ export namespace Prisma {
     OR?: ProjectScalarWhereInput[]
     NOT?: ProjectScalarWhereInput | ProjectScalarWhereInput[]
     id?: IntFilter<"Project"> | number
+    programId?: IntNullableFilter<"Project"> | number | null
     title?: StringFilter<"Project"> | string
     description?: StringNullableFilter<"Project"> | string | null
     link?: StringNullableFilter<"Project"> | string | null
@@ -12689,6 +14273,7 @@ export namespace Prisma {
     passwordHash: string
     role: string
     avatar?: string | null
+    programs?: ProgramCreateNestedManyWithoutCreatedByInput
     projects?: ProjectCreateNestedManyWithoutCreatedByInput
     assignedTasks?: TaskCreateNestedManyWithoutAssignedToInput
     createdTasks?: TaskCreateNestedManyWithoutAssignedByInput
@@ -12704,6 +14289,7 @@ export namespace Prisma {
     passwordHash: string
     role: string
     avatar?: string | null
+    programs?: ProgramUncheckedCreateNestedManyWithoutCreatedByInput
     projects?: ProjectUncheckedCreateNestedManyWithoutCreatedByInput
     assignedTasks?: TaskUncheckedCreateNestedManyWithoutAssignedToInput
     createdTasks?: TaskUncheckedCreateNestedManyWithoutAssignedByInput
@@ -12734,6 +14320,7 @@ export namespace Prisma {
     passwordHash?: StringFieldUpdateOperationsInput | string
     role?: StringFieldUpdateOperationsInput | string
     avatar?: NullableStringFieldUpdateOperationsInput | string | null
+    programs?: ProgramUpdateManyWithoutCreatedByNestedInput
     projects?: ProjectUpdateManyWithoutCreatedByNestedInput
     assignedTasks?: TaskUpdateManyWithoutAssignedToNestedInput
     createdTasks?: TaskUpdateManyWithoutAssignedByNestedInput
@@ -12749,6 +14336,7 @@ export namespace Prisma {
     passwordHash?: StringFieldUpdateOperationsInput | string
     role?: StringFieldUpdateOperationsInput | string
     avatar?: NullableStringFieldUpdateOperationsInput | string | null
+    programs?: ProgramUncheckedUpdateManyWithoutCreatedByNestedInput
     projects?: ProjectUncheckedUpdateManyWithoutCreatedByNestedInput
     assignedTasks?: TaskUncheckedUpdateManyWithoutAssignedToNestedInput
     createdTasks?: TaskUncheckedUpdateManyWithoutAssignedByNestedInput
@@ -12763,6 +14351,7 @@ export namespace Prisma {
     passwordHash: string
     role: string
     avatar?: string | null
+    programs?: ProgramCreateNestedManyWithoutCreatedByInput
     projects?: ProjectCreateNestedManyWithoutCreatedByInput
     assignedTasks?: TaskCreateNestedManyWithoutAssignedToInput
     createdTasks?: TaskCreateNestedManyWithoutAssignedByInput
@@ -12778,6 +14367,7 @@ export namespace Prisma {
     passwordHash: string
     role: string
     avatar?: string | null
+    programs?: ProgramUncheckedCreateNestedManyWithoutCreatedByInput
     projects?: ProjectUncheckedCreateNestedManyWithoutCreatedByInput
     assignedTasks?: TaskUncheckedCreateNestedManyWithoutAssignedToInput
     createdTasks?: TaskUncheckedCreateNestedManyWithoutAssignedByInput
@@ -12808,6 +14398,7 @@ export namespace Prisma {
     passwordHash?: StringFieldUpdateOperationsInput | string
     role?: StringFieldUpdateOperationsInput | string
     avatar?: NullableStringFieldUpdateOperationsInput | string | null
+    programs?: ProgramUpdateManyWithoutCreatedByNestedInput
     projects?: ProjectUpdateManyWithoutCreatedByNestedInput
     assignedTasks?: TaskUpdateManyWithoutAssignedToNestedInput
     createdTasks?: TaskUpdateManyWithoutAssignedByNestedInput
@@ -12823,6 +14414,7 @@ export namespace Prisma {
     passwordHash?: StringFieldUpdateOperationsInput | string
     role?: StringFieldUpdateOperationsInput | string
     avatar?: NullableStringFieldUpdateOperationsInput | string | null
+    programs?: ProgramUncheckedUpdateManyWithoutCreatedByNestedInput
     projects?: ProjectUncheckedUpdateManyWithoutCreatedByNestedInput
     assignedTasks?: TaskUncheckedUpdateManyWithoutAssignedToNestedInput
     createdTasks?: TaskUncheckedUpdateManyWithoutAssignedByNestedInput
@@ -12831,12 +14423,157 @@ export namespace Prisma {
     passwordResets?: AdminPasswordResetUncheckedUpdateManyWithoutAdminNestedInput
   }
 
+  export type UserCreateWithoutProgramsInput = {
+    name: string
+    email: string
+    passwordHash: string
+    role: string
+    avatar?: string | null
+    projects?: ProjectCreateNestedManyWithoutCreatedByInput
+    assignedTasks?: TaskCreateNestedManyWithoutAssignedToInput
+    createdTasks?: TaskCreateNestedManyWithoutAssignedByInput
+    changedHistories?: TaskHistoryCreateNestedManyWithoutChangedByInput
+    notifications?: NotificationCreateNestedManyWithoutUserInput
+    passwordResets?: AdminPasswordResetCreateNestedManyWithoutAdminInput
+    recoveryKeys?: AdminRecoveryKeyCreateNestedManyWithoutAdminInput
+  }
+
+  export type UserUncheckedCreateWithoutProgramsInput = {
+    id?: number
+    name: string
+    email: string
+    passwordHash: string
+    role: string
+    avatar?: string | null
+    projects?: ProjectUncheckedCreateNestedManyWithoutCreatedByInput
+    assignedTasks?: TaskUncheckedCreateNestedManyWithoutAssignedToInput
+    createdTasks?: TaskUncheckedCreateNestedManyWithoutAssignedByInput
+    changedHistories?: TaskHistoryUncheckedCreateNestedManyWithoutChangedByInput
+    notifications?: NotificationUncheckedCreateNestedManyWithoutUserInput
+    passwordResets?: AdminPasswordResetUncheckedCreateNestedManyWithoutAdminInput
+    recoveryKeys?: AdminRecoveryKeyUncheckedCreateNestedManyWithoutAdminInput
+  }
+
+  export type UserCreateOrConnectWithoutProgramsInput = {
+    where: UserWhereUniqueInput
+    create: XOR<UserCreateWithoutProgramsInput, UserUncheckedCreateWithoutProgramsInput>
+  }
+
+  export type ProjectCreateWithoutProgramInput = {
+    title: string
+    description?: string | null
+    link?: string | null
+    createdAt?: Date | string
+    createdBy: UserCreateNestedOneWithoutProjectsInput
+    tasks?: TaskCreateNestedManyWithoutProjectInput
+  }
+
+  export type ProjectUncheckedCreateWithoutProgramInput = {
+    id?: number
+    title: string
+    description?: string | null
+    link?: string | null
+    createdById: number
+    createdAt?: Date | string
+    tasks?: TaskUncheckedCreateNestedManyWithoutProjectInput
+  }
+
+  export type ProjectCreateOrConnectWithoutProgramInput = {
+    where: ProjectWhereUniqueInput
+    create: XOR<ProjectCreateWithoutProgramInput, ProjectUncheckedCreateWithoutProgramInput>
+  }
+
+  export type ProjectCreateManyProgramInputEnvelope = {
+    data: ProjectCreateManyProgramInput | ProjectCreateManyProgramInput[]
+  }
+
+  export type UserUpsertWithoutProgramsInput = {
+    update: XOR<UserUpdateWithoutProgramsInput, UserUncheckedUpdateWithoutProgramsInput>
+    create: XOR<UserCreateWithoutProgramsInput, UserUncheckedCreateWithoutProgramsInput>
+    where?: UserWhereInput
+  }
+
+  export type UserUpdateToOneWithWhereWithoutProgramsInput = {
+    where?: UserWhereInput
+    data: XOR<UserUpdateWithoutProgramsInput, UserUncheckedUpdateWithoutProgramsInput>
+  }
+
+  export type UserUpdateWithoutProgramsInput = {
+    name?: StringFieldUpdateOperationsInput | string
+    email?: StringFieldUpdateOperationsInput | string
+    passwordHash?: StringFieldUpdateOperationsInput | string
+    role?: StringFieldUpdateOperationsInput | string
+    avatar?: NullableStringFieldUpdateOperationsInput | string | null
+    projects?: ProjectUpdateManyWithoutCreatedByNestedInput
+    assignedTasks?: TaskUpdateManyWithoutAssignedToNestedInput
+    createdTasks?: TaskUpdateManyWithoutAssignedByNestedInput
+    changedHistories?: TaskHistoryUpdateManyWithoutChangedByNestedInput
+    notifications?: NotificationUpdateManyWithoutUserNestedInput
+    passwordResets?: AdminPasswordResetUpdateManyWithoutAdminNestedInput
+    recoveryKeys?: AdminRecoveryKeyUpdateManyWithoutAdminNestedInput
+  }
+
+  export type UserUncheckedUpdateWithoutProgramsInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    name?: StringFieldUpdateOperationsInput | string
+    email?: StringFieldUpdateOperationsInput | string
+    passwordHash?: StringFieldUpdateOperationsInput | string
+    role?: StringFieldUpdateOperationsInput | string
+    avatar?: NullableStringFieldUpdateOperationsInput | string | null
+    projects?: ProjectUncheckedUpdateManyWithoutCreatedByNestedInput
+    assignedTasks?: TaskUncheckedUpdateManyWithoutAssignedToNestedInput
+    createdTasks?: TaskUncheckedUpdateManyWithoutAssignedByNestedInput
+    changedHistories?: TaskHistoryUncheckedUpdateManyWithoutChangedByNestedInput
+    notifications?: NotificationUncheckedUpdateManyWithoutUserNestedInput
+    passwordResets?: AdminPasswordResetUncheckedUpdateManyWithoutAdminNestedInput
+    recoveryKeys?: AdminRecoveryKeyUncheckedUpdateManyWithoutAdminNestedInput
+  }
+
+  export type ProjectUpsertWithWhereUniqueWithoutProgramInput = {
+    where: ProjectWhereUniqueInput
+    update: XOR<ProjectUpdateWithoutProgramInput, ProjectUncheckedUpdateWithoutProgramInput>
+    create: XOR<ProjectCreateWithoutProgramInput, ProjectUncheckedCreateWithoutProgramInput>
+  }
+
+  export type ProjectUpdateWithWhereUniqueWithoutProgramInput = {
+    where: ProjectWhereUniqueInput
+    data: XOR<ProjectUpdateWithoutProgramInput, ProjectUncheckedUpdateWithoutProgramInput>
+  }
+
+  export type ProjectUpdateManyWithWhereWithoutProgramInput = {
+    where: ProjectScalarWhereInput
+    data: XOR<ProjectUpdateManyMutationInput, ProjectUncheckedUpdateManyWithoutProgramInput>
+  }
+
+  export type ProgramCreateWithoutProjectsInput = {
+    title: string
+    description?: string | null
+    link?: string | null
+    createdAt?: Date | string
+    createdBy: UserCreateNestedOneWithoutProgramsInput
+  }
+
+  export type ProgramUncheckedCreateWithoutProjectsInput = {
+    id?: number
+    title: string
+    description?: string | null
+    link?: string | null
+    createdById: number
+    createdAt?: Date | string
+  }
+
+  export type ProgramCreateOrConnectWithoutProjectsInput = {
+    where: ProgramWhereUniqueInput
+    create: XOR<ProgramCreateWithoutProjectsInput, ProgramUncheckedCreateWithoutProjectsInput>
+  }
+
   export type UserCreateWithoutProjectsInput = {
     name: string
     email: string
     passwordHash: string
     role: string
     avatar?: string | null
+    programs?: ProgramCreateNestedManyWithoutCreatedByInput
     assignedTasks?: TaskCreateNestedManyWithoutAssignedToInput
     createdTasks?: TaskCreateNestedManyWithoutAssignedByInput
     changedHistories?: TaskHistoryCreateNestedManyWithoutChangedByInput
@@ -12852,6 +14589,7 @@ export namespace Prisma {
     passwordHash: string
     role: string
     avatar?: string | null
+    programs?: ProgramUncheckedCreateNestedManyWithoutCreatedByInput
     assignedTasks?: TaskUncheckedCreateNestedManyWithoutAssignedToInput
     createdTasks?: TaskUncheckedCreateNestedManyWithoutAssignedByInput
     changedHistories?: TaskHistoryUncheckedCreateNestedManyWithoutChangedByInput
@@ -12899,6 +14637,34 @@ export namespace Prisma {
     data: TaskCreateManyProjectInput | TaskCreateManyProjectInput[]
   }
 
+  export type ProgramUpsertWithoutProjectsInput = {
+    update: XOR<ProgramUpdateWithoutProjectsInput, ProgramUncheckedUpdateWithoutProjectsInput>
+    create: XOR<ProgramCreateWithoutProjectsInput, ProgramUncheckedCreateWithoutProjectsInput>
+    where?: ProgramWhereInput
+  }
+
+  export type ProgramUpdateToOneWithWhereWithoutProjectsInput = {
+    where?: ProgramWhereInput
+    data: XOR<ProgramUpdateWithoutProjectsInput, ProgramUncheckedUpdateWithoutProjectsInput>
+  }
+
+  export type ProgramUpdateWithoutProjectsInput = {
+    title?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    link?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    createdBy?: UserUpdateOneRequiredWithoutProgramsNestedInput
+  }
+
+  export type ProgramUncheckedUpdateWithoutProjectsInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    title?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    link?: NullableStringFieldUpdateOperationsInput | string | null
+    createdById?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type UserUpsertWithoutProjectsInput = {
     update: XOR<UserUpdateWithoutProjectsInput, UserUncheckedUpdateWithoutProjectsInput>
     create: XOR<UserCreateWithoutProjectsInput, UserUncheckedCreateWithoutProjectsInput>
@@ -12916,6 +14682,7 @@ export namespace Prisma {
     passwordHash?: StringFieldUpdateOperationsInput | string
     role?: StringFieldUpdateOperationsInput | string
     avatar?: NullableStringFieldUpdateOperationsInput | string | null
+    programs?: ProgramUpdateManyWithoutCreatedByNestedInput
     assignedTasks?: TaskUpdateManyWithoutAssignedToNestedInput
     createdTasks?: TaskUpdateManyWithoutAssignedByNestedInput
     changedHistories?: TaskHistoryUpdateManyWithoutChangedByNestedInput
@@ -12931,6 +14698,7 @@ export namespace Prisma {
     passwordHash?: StringFieldUpdateOperationsInput | string
     role?: StringFieldUpdateOperationsInput | string
     avatar?: NullableStringFieldUpdateOperationsInput | string | null
+    programs?: ProgramUncheckedUpdateManyWithoutCreatedByNestedInput
     assignedTasks?: TaskUncheckedUpdateManyWithoutAssignedToNestedInput
     createdTasks?: TaskUncheckedUpdateManyWithoutAssignedByNestedInput
     changedHistories?: TaskHistoryUncheckedUpdateManyWithoutChangedByNestedInput
@@ -12960,11 +14728,13 @@ export namespace Prisma {
     description?: string | null
     link?: string | null
     createdAt?: Date | string
+    program?: ProgramCreateNestedOneWithoutProjectsInput
     createdBy: UserCreateNestedOneWithoutProjectsInput
   }
 
   export type ProjectUncheckedCreateWithoutTasksInput = {
     id?: number
+    programId?: number | null
     title: string
     description?: string | null
     link?: string | null
@@ -12983,6 +14753,7 @@ export namespace Prisma {
     passwordHash: string
     role: string
     avatar?: string | null
+    programs?: ProgramCreateNestedManyWithoutCreatedByInput
     projects?: ProjectCreateNestedManyWithoutCreatedByInput
     createdTasks?: TaskCreateNestedManyWithoutAssignedByInput
     changedHistories?: TaskHistoryCreateNestedManyWithoutChangedByInput
@@ -12998,6 +14769,7 @@ export namespace Prisma {
     passwordHash: string
     role: string
     avatar?: string | null
+    programs?: ProgramUncheckedCreateNestedManyWithoutCreatedByInput
     projects?: ProjectUncheckedCreateNestedManyWithoutCreatedByInput
     createdTasks?: TaskUncheckedCreateNestedManyWithoutAssignedByInput
     changedHistories?: TaskHistoryUncheckedCreateNestedManyWithoutChangedByInput
@@ -13017,6 +14789,7 @@ export namespace Prisma {
     passwordHash: string
     role: string
     avatar?: string | null
+    programs?: ProgramCreateNestedManyWithoutCreatedByInput
     projects?: ProjectCreateNestedManyWithoutCreatedByInput
     assignedTasks?: TaskCreateNestedManyWithoutAssignedToInput
     changedHistories?: TaskHistoryCreateNestedManyWithoutChangedByInput
@@ -13032,6 +14805,7 @@ export namespace Prisma {
     passwordHash: string
     role: string
     avatar?: string | null
+    programs?: ProgramUncheckedCreateNestedManyWithoutCreatedByInput
     projects?: ProjectUncheckedCreateNestedManyWithoutCreatedByInput
     assignedTasks?: TaskUncheckedCreateNestedManyWithoutAssignedToInput
     changedHistories?: TaskHistoryUncheckedCreateNestedManyWithoutChangedByInput
@@ -13085,11 +14859,13 @@ export namespace Prisma {
     description?: NullableStringFieldUpdateOperationsInput | string | null
     link?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    program?: ProgramUpdateOneWithoutProjectsNestedInput
     createdBy?: UserUpdateOneRequiredWithoutProjectsNestedInput
   }
 
   export type ProjectUncheckedUpdateWithoutTasksInput = {
     id?: IntFieldUpdateOperationsInput | number
+    programId?: NullableIntFieldUpdateOperationsInput | number | null
     title?: StringFieldUpdateOperationsInput | string
     description?: NullableStringFieldUpdateOperationsInput | string | null
     link?: NullableStringFieldUpdateOperationsInput | string | null
@@ -13114,6 +14890,7 @@ export namespace Prisma {
     passwordHash?: StringFieldUpdateOperationsInput | string
     role?: StringFieldUpdateOperationsInput | string
     avatar?: NullableStringFieldUpdateOperationsInput | string | null
+    programs?: ProgramUpdateManyWithoutCreatedByNestedInput
     projects?: ProjectUpdateManyWithoutCreatedByNestedInput
     createdTasks?: TaskUpdateManyWithoutAssignedByNestedInput
     changedHistories?: TaskHistoryUpdateManyWithoutChangedByNestedInput
@@ -13129,6 +14906,7 @@ export namespace Prisma {
     passwordHash?: StringFieldUpdateOperationsInput | string
     role?: StringFieldUpdateOperationsInput | string
     avatar?: NullableStringFieldUpdateOperationsInput | string | null
+    programs?: ProgramUncheckedUpdateManyWithoutCreatedByNestedInput
     projects?: ProjectUncheckedUpdateManyWithoutCreatedByNestedInput
     createdTasks?: TaskUncheckedUpdateManyWithoutAssignedByNestedInput
     changedHistories?: TaskHistoryUncheckedUpdateManyWithoutChangedByNestedInput
@@ -13154,6 +14932,7 @@ export namespace Prisma {
     passwordHash?: StringFieldUpdateOperationsInput | string
     role?: StringFieldUpdateOperationsInput | string
     avatar?: NullableStringFieldUpdateOperationsInput | string | null
+    programs?: ProgramUpdateManyWithoutCreatedByNestedInput
     projects?: ProjectUpdateManyWithoutCreatedByNestedInput
     assignedTasks?: TaskUpdateManyWithoutAssignedToNestedInput
     changedHistories?: TaskHistoryUpdateManyWithoutChangedByNestedInput
@@ -13169,6 +14948,7 @@ export namespace Prisma {
     passwordHash?: StringFieldUpdateOperationsInput | string
     role?: StringFieldUpdateOperationsInput | string
     avatar?: NullableStringFieldUpdateOperationsInput | string | null
+    programs?: ProgramUncheckedUpdateManyWithoutCreatedByNestedInput
     projects?: ProjectUncheckedUpdateManyWithoutCreatedByNestedInput
     assignedTasks?: TaskUncheckedUpdateManyWithoutAssignedToNestedInput
     changedHistories?: TaskHistoryUncheckedUpdateManyWithoutChangedByNestedInput
@@ -13229,6 +15009,7 @@ export namespace Prisma {
     passwordHash: string
     role: string
     avatar?: string | null
+    programs?: ProgramCreateNestedManyWithoutCreatedByInput
     projects?: ProjectCreateNestedManyWithoutCreatedByInput
     assignedTasks?: TaskCreateNestedManyWithoutAssignedToInput
     createdTasks?: TaskCreateNestedManyWithoutAssignedByInput
@@ -13244,6 +15025,7 @@ export namespace Prisma {
     passwordHash: string
     role: string
     avatar?: string | null
+    programs?: ProgramUncheckedCreateNestedManyWithoutCreatedByInput
     projects?: ProjectUncheckedCreateNestedManyWithoutCreatedByInput
     assignedTasks?: TaskUncheckedCreateNestedManyWithoutAssignedToInput
     createdTasks?: TaskUncheckedCreateNestedManyWithoutAssignedByInput
@@ -13310,6 +15092,7 @@ export namespace Prisma {
     passwordHash?: StringFieldUpdateOperationsInput | string
     role?: StringFieldUpdateOperationsInput | string
     avatar?: NullableStringFieldUpdateOperationsInput | string | null
+    programs?: ProgramUpdateManyWithoutCreatedByNestedInput
     projects?: ProjectUpdateManyWithoutCreatedByNestedInput
     assignedTasks?: TaskUpdateManyWithoutAssignedToNestedInput
     createdTasks?: TaskUpdateManyWithoutAssignedByNestedInput
@@ -13325,6 +15108,7 @@ export namespace Prisma {
     passwordHash?: StringFieldUpdateOperationsInput | string
     role?: StringFieldUpdateOperationsInput | string
     avatar?: NullableStringFieldUpdateOperationsInput | string | null
+    programs?: ProgramUncheckedUpdateManyWithoutCreatedByNestedInput
     projects?: ProjectUncheckedUpdateManyWithoutCreatedByNestedInput
     assignedTasks?: TaskUncheckedUpdateManyWithoutAssignedToNestedInput
     createdTasks?: TaskUncheckedUpdateManyWithoutAssignedByNestedInput
@@ -13339,6 +15123,7 @@ export namespace Prisma {
     passwordHash: string
     role: string
     avatar?: string | null
+    programs?: ProgramCreateNestedManyWithoutCreatedByInput
     projects?: ProjectCreateNestedManyWithoutCreatedByInput
     assignedTasks?: TaskCreateNestedManyWithoutAssignedToInput
     createdTasks?: TaskCreateNestedManyWithoutAssignedByInput
@@ -13354,6 +15139,7 @@ export namespace Prisma {
     passwordHash: string
     role: string
     avatar?: string | null
+    programs?: ProgramUncheckedCreateNestedManyWithoutCreatedByInput
     projects?: ProjectUncheckedCreateNestedManyWithoutCreatedByInput
     assignedTasks?: TaskUncheckedCreateNestedManyWithoutAssignedToInput
     createdTasks?: TaskUncheckedCreateNestedManyWithoutAssignedByInput
@@ -13384,6 +15170,7 @@ export namespace Prisma {
     passwordHash?: StringFieldUpdateOperationsInput | string
     role?: StringFieldUpdateOperationsInput | string
     avatar?: NullableStringFieldUpdateOperationsInput | string | null
+    programs?: ProgramUpdateManyWithoutCreatedByNestedInput
     projects?: ProjectUpdateManyWithoutCreatedByNestedInput
     assignedTasks?: TaskUpdateManyWithoutAssignedToNestedInput
     createdTasks?: TaskUpdateManyWithoutAssignedByNestedInput
@@ -13399,6 +15186,7 @@ export namespace Prisma {
     passwordHash?: StringFieldUpdateOperationsInput | string
     role?: StringFieldUpdateOperationsInput | string
     avatar?: NullableStringFieldUpdateOperationsInput | string | null
+    programs?: ProgramUncheckedUpdateManyWithoutCreatedByNestedInput
     projects?: ProjectUncheckedUpdateManyWithoutCreatedByNestedInput
     assignedTasks?: TaskUncheckedUpdateManyWithoutAssignedToNestedInput
     createdTasks?: TaskUncheckedUpdateManyWithoutAssignedByNestedInput
@@ -13407,8 +15195,17 @@ export namespace Prisma {
     recoveryKeys?: AdminRecoveryKeyUncheckedUpdateManyWithoutAdminNestedInput
   }
 
+  export type ProgramCreateManyCreatedByInput = {
+    id?: number
+    title: string
+    description?: string | null
+    link?: string | null
+    createdAt?: Date | string
+  }
+
   export type ProjectCreateManyCreatedByInput = {
     id?: number
+    programId?: number | null
     title: string
     description?: string | null
     link?: string | null
@@ -13474,16 +15271,43 @@ export namespace Prisma {
     updatedAt?: Date | string
   }
 
+  export type ProgramUpdateWithoutCreatedByInput = {
+    title?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    link?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    projects?: ProjectUpdateManyWithoutProgramNestedInput
+  }
+
+  export type ProgramUncheckedUpdateWithoutCreatedByInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    title?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    link?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    projects?: ProjectUncheckedUpdateManyWithoutProgramNestedInput
+  }
+
+  export type ProgramUncheckedUpdateManyWithoutCreatedByInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    title?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    link?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type ProjectUpdateWithoutCreatedByInput = {
     title?: StringFieldUpdateOperationsInput | string
     description?: NullableStringFieldUpdateOperationsInput | string | null
     link?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    program?: ProgramUpdateOneWithoutProjectsNestedInput
     tasks?: TaskUpdateManyWithoutProjectNestedInput
   }
 
   export type ProjectUncheckedUpdateWithoutCreatedByInput = {
     id?: IntFieldUpdateOperationsInput | number
+    programId?: NullableIntFieldUpdateOperationsInput | number | null
     title?: StringFieldUpdateOperationsInput | string
     description?: NullableStringFieldUpdateOperationsInput | string | null
     link?: NullableStringFieldUpdateOperationsInput | string | null
@@ -13493,6 +15317,7 @@ export namespace Prisma {
 
   export type ProjectUncheckedUpdateManyWithoutCreatedByInput = {
     id?: IntFieldUpdateOperationsInput | number
+    programId?: NullableIntFieldUpdateOperationsInput | number | null
     title?: StringFieldUpdateOperationsInput | string
     description?: NullableStringFieldUpdateOperationsInput | string | null
     link?: NullableStringFieldUpdateOperationsInput | string | null
@@ -13674,6 +15499,43 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type ProjectCreateManyProgramInput = {
+    id?: number
+    title: string
+    description?: string | null
+    link?: string | null
+    createdById: number
+    createdAt?: Date | string
+  }
+
+  export type ProjectUpdateWithoutProgramInput = {
+    title?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    link?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    createdBy?: UserUpdateOneRequiredWithoutProjectsNestedInput
+    tasks?: TaskUpdateManyWithoutProjectNestedInput
+  }
+
+  export type ProjectUncheckedUpdateWithoutProgramInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    title?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    link?: NullableStringFieldUpdateOperationsInput | string | null
+    createdById?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    tasks?: TaskUncheckedUpdateManyWithoutProjectNestedInput
+  }
+
+  export type ProjectUncheckedUpdateManyWithoutProgramInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    title?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    link?: NullableStringFieldUpdateOperationsInput | string | null
+    createdById?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type TaskCreateManyProjectInput = {
     id?: number
     title: string
@@ -13764,6 +15626,10 @@ export namespace Prisma {
      */
     export type UserCountOutputTypeArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = UserCountOutputTypeDefaultArgs<ExtArgs>
     /**
+     * @deprecated Use ProgramCountOutputTypeDefaultArgs instead
+     */
+    export type ProgramCountOutputTypeArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = ProgramCountOutputTypeDefaultArgs<ExtArgs>
+    /**
      * @deprecated Use ProjectCountOutputTypeDefaultArgs instead
      */
     export type ProjectCountOutputTypeArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = ProjectCountOutputTypeDefaultArgs<ExtArgs>
@@ -13787,6 +15653,10 @@ export namespace Prisma {
      * @deprecated Use SecurityAuditLogDefaultArgs instead
      */
     export type SecurityAuditLogArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = SecurityAuditLogDefaultArgs<ExtArgs>
+    /**
+     * @deprecated Use ProgramDefaultArgs instead
+     */
+    export type ProgramArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = ProgramDefaultArgs<ExtArgs>
     /**
      * @deprecated Use ProjectDefaultArgs instead
      */

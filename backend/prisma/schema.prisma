@@ -16,6 +16,7 @@ model User {
   passwordHash        String
   role                String               // "admin", "manager", "employee", "executive"
   avatar              String?              // Base64 profile photo data URL or image URL
+  programs            Program[]            @relation("CreatedPrograms")
   projects            Project[]            @relation("CreatedProjects")
   assignedTasks       Task[]               @relation("AssignedTasks")
   createdTasks        Task[]               @relation("CreatedTasks")
@@ -57,8 +58,21 @@ model SecurityAuditLog {
   createdAt DateTime @default(now())
 }
 
+model Program {
+  id          Int       @id @default(autoincrement())
+  title       String
+  description String?
+  link        String?
+  createdById Int
+  createdBy   User      @relation("CreatedPrograms", fields: [createdById], references: [id], onDelete: Cascade)
+  projects    Project[]
+  createdAt   DateTime  @default(now())
+}
+
 model Project {
   id          Int      @id @default(autoincrement())
+  programId   Int?
+  program     Program? @relation(fields: [programId], references: [id], onDelete: Cascade)
   title       String
   description String?
   link        String?

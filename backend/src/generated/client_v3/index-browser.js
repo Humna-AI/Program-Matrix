@@ -158,8 +158,18 @@ exports.Prisma.SecurityAuditLogScalarFieldEnum = {
   createdAt: 'createdAt'
 };
 
+exports.Prisma.ProgramScalarFieldEnum = {
+  id: 'id',
+  title: 'title',
+  description: 'description',
+  link: 'link',
+  createdById: 'createdById',
+  createdAt: 'createdAt'
+};
+
 exports.Prisma.ProjectScalarFieldEnum = {
   id: 'id',
+  programId: 'programId',
   title: 'title',
   description: 'description',
   link: 'link',
@@ -215,6 +225,7 @@ exports.Prisma.ModelName = {
   AdminPasswordReset: 'AdminPasswordReset',
   AdminRecoveryKey: 'AdminRecoveryKey',
   SecurityAuditLog: 'SecurityAuditLog',
+  Program: 'Program',
   Project: 'Project',
   Task: 'Task',
   TaskHistory: 'TaskHistory',

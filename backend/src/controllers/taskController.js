@@ -3,11 +3,19 @@ import { createNotification } from './notificationController.js';
 
 export const getTasks = async (req, res) => {
   const { role, id: userId } = req.user;
-  const { startDate, endDate, dateType = 'dueDate', status, projectId, assignedToId } = req.query;
+  const { startDate, endDate, dateType = 'dueDate', status, programId, projectId, assignedToId } = req.query;
 
   try {
     const taskInclude = {
-      project: { select: { id: true, title: true, link: true } },
+      project: {
+        select: {
+          id: true,
+          title: true,
+          link: true,
+          programId: true,
+          program: { select: { id: true, title: true } },
+        },
+      },
       assignedTo: { select: { id: true, name: true, email: true, avatar: true } },
       assignedBy: { select: { id: true, name: true, email: true, avatar: true } },
       histories: {
@@ -69,6 +77,11 @@ export const getTasks = async (req, res) => {
       }
     }
 
+    // Program filter
+    if (programId && programId !== 'all') {
+      whereConditions.push({ project: { programId: parseInt(programId) } });
+    }
+
     // Project filter
     if (projectId && projectId !== 'all') {
       whereConditions.push({ projectId: parseInt(projectId) });
@@ -112,7 +125,15 @@ export const createTask = async (req, res) => {
         status: 'not_started', // default status
       },
       include: {
-        project: { select: { id: true, title: true } },
+        project: {
+          select: {
+            id: true,
+            title: true,
+            link: true,
+            programId: true,
+            program: { select: { id: true, title: true } },
+          },
+        },
         assignedTo: { select: { id: true, name: true, email: true, avatar: true } },
         assignedBy: { select: { id: true, name: true, email: true, avatar: true } },
       },
@@ -122,8 +143,8 @@ export const createTask = async (req, res) => {
     if (parseInt(assignedToId) !== userId) {
       createNotification({
         userId: parseInt(assignedToId),
-        title: 'New Task Assigned',
-        message: `${req.user.name} assigned you a new task: "${title}".`,
+        title: 'New Activity Assigned',
+        message: `${req.user.name} assigned you a new activity: "${title}".`,
         type: 'task_assigned',
       });
     }
@@ -236,6 +257,25 @@ export const getTaskStats = async (req, res) => {
       ],
     };
 
+    const programFilter = role === 'admin' ? {
+      createdBy: { role: { in: ['admin', 'executive'] } },
+    } : role === 'executive' ? {} : {
+      OR: [
+        { createdById: userId },
+        { createdBy: { role: 'executive' } },
+        {
+          projects: {
+            some: {
+              OR: [
+                { createdById: userId },
+                { tasks: { some: { OR: [{ assignedToId: userId }, { assignedById: userId }] } } },
+              ],
+            },
+          },
+        },
+      ],
+    };
+
     const projectFilter = role === 'admin' ? {
       createdBy: { role: { in: ['admin', 'executive'] } },
     } : role === 'executive' ? {} : {
@@ -245,8 +285,11 @@ export const getTaskStats = async (req, res) => {
       ],
     };
 
-    // Fetch total projects
-    const totalProjects = await prisma.project.count({ where: projectFilter });
+    // Fetch total programs and total projects
+    const [totalPrograms, totalProjects] = await Promise.all([
+      prisma.program.count({ where: programFilter }),
+      prisma.project.count({ where: projectFilter }),
+    ]);
 
     // Fetch all tasks matching the filter
     const tasks = await prisma.task.findMany({ where: taskFilter });
@@ -281,6 +324,7 @@ export const getTaskStats = async (req, res) => {
     });
 
     res.json({
+      totalPrograms,
       totalProjects,
       totalTasks,
       activeTasks,
@@ -353,7 +397,15 @@ export const updateTaskAssignee = async (req, res) => {
     const updatedTask = await prisma.task.findUnique({
       where: { id: parseInt(id) },
       include: {
-        project: { select: { id: true, title: true } },
+        project: {
+          select: {
+            id: true,
+            title: true,
+            link: true,
+            programId: true,
+            program: { select: { id: true, title: true } },
+          },
+        },
         assignedTo: { select: { id: true, name: true, email: true } },
         assignedBy: { select: { id: true, name: true, email: true } },
         histories: {
@@ -369,8 +421,8 @@ export const updateTaskAssignee = async (req, res) => {
     if (parseInt(assignedToId) !== userId && updatedTask) {
       createNotification({
         userId: parseInt(assignedToId),
-        title: 'Task Re-assigned to You',
-        message: `${req.user.name} re-assigned task "${updatedTask.title}" to you.`,
+        title: 'Activity Re-assigned to You',
+        message: `${req.user.name} re-assigned activity "${updatedTask.title}" to you.`,
         type: 'task_assigned',
       });
     }
@@ -415,7 +467,15 @@ export const updateTaskDueDate = async (req, res) => {
       where: { id: parseInt(id) },
       data: { dueDate: new Date(dueDate) },
       include: {
-        project: { select: { id: true, title: true, link: true } },
+        project: {
+          select: {
+            id: true,
+            title: true,
+            link: true,
+            programId: true,
+            program: { select: { id: true, title: true } },
+          },
+        },
         assignedTo: { select: { id: true, name: true, email: true } },
         assignedBy: { select: { id: true, name: true, email: true } },
         histories: {
@@ -493,7 +553,15 @@ export const updateTaskFeedback = async (req, res) => {
       where: { id: parseInt(id) },
       data: { feedback: feedback !== undefined ? (feedback ? feedback.trim() : null) : null },
       include: {
-        project: { select: { id: true, title: true, link: true } },
+        project: {
+          select: {
+            id: true,
+            title: true,
+            link: true,
+            programId: true,
+            program: { select: { id: true, title: true } },
+          },
+        },
         assignedTo: { select: { id: true, name: true, email: true } },
         assignedBy: { select: { id: true, name: true, email: true } },
         histories: {
@@ -511,7 +579,7 @@ export const updateTaskFeedback = async (req, res) => {
       createNotification({
         userId: task.assignedToId,
         title: 'Supervisor Feedback Received',
-        message: `${req.user.name} added feedback on task "${task.title}": "${preview}"`,
+        message: `${req.user.name} added feedback on activity "${task.title}": "${preview}"`,
         type: 'feedback_added',
       });
     }

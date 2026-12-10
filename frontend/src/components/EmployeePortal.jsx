@@ -131,16 +131,22 @@ export default function EmployeePortal() {
               rel="noopener noreferrer"
               onClick={(e) => e.stopPropagation()}
               title={`Visit project: ${task.project.title}`}
-              className="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-800/80 hover:bg-slate-700/90 text-indigo-300 hover:text-indigo-200 border border-slate-700/60 hover:border-indigo-500/40 max-w-[200px] truncate transition group/proj"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-800/80 hover:bg-slate-700/90 text-indigo-300 hover:text-indigo-200 border border-slate-700/60 hover:border-indigo-500/40 max-w-[260px] truncate transition group/proj"
             >
               <Folder className="h-3.5 w-3.5 text-indigo-400 shrink-0" />
-              <span className="truncate">{task.project?.title || 'General'}</span>
+              <span className="truncate">
+                {task.project?.program?.title ? `${task.project.program.title} / ` : ''}
+                {task.project?.title || 'General'}
+              </span>
               <ExternalLink className="h-2.5 w-2.5 text-indigo-400 opacity-60 group-hover/proj:opacity-100 shrink-0" />
             </a>
           ) : (
-            <span className="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-800/80 text-indigo-300 border border-slate-700/60 max-w-[200px] truncate">
+            <span className="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-800/80 text-indigo-300 border border-slate-700/60 max-w-[260px] truncate">
               <Folder className="h-3.5 w-3.5 text-indigo-400 shrink-0" />
-              <span className="truncate">{task.project?.title || 'General'}</span>
+              <span className="truncate">
+                {task.project?.program?.title ? `${task.project.program.title} / ` : ''}
+                {task.project?.title || 'General'}
+              </span>
             </span>
           )}
 
@@ -255,7 +261,7 @@ export default function EmployeePortal() {
                 className="inline-flex items-center gap-1.5 text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 rounded-xl px-3 py-1.5 transition cursor-pointer disabled:opacity-50"
               >
                 <RotateCcw className="h-3.5 w-3.5 text-orange-400" />
-                Reopen Task
+                Reopen Activity
               </button>
             )}
           </div>
@@ -301,7 +307,7 @@ export default function EmployeePortal() {
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6 border-b border-slate-800/60 pb-6">
         <div>
           <h2 className="text-3xl font-extrabold text-white tracking-tight font-outfit">My To-Do Portal</h2>
-          <p className="text-slate-400 text-sm mt-0.5">Two-column task board organized by active deliverables and completed milestones.</p>
+          <p className="text-slate-400 text-sm mt-0.5">Two-column activity board organized by active deliverables and completed milestones.</p>
         </div>
         
         {/* Quick status bar */}
@@ -330,7 +336,7 @@ export default function EmployeePortal() {
         <div className="text-center py-16 bg-slate-900/10 border border-slate-800/60 rounded-2xl">
           <ListTodo className="mx-auto h-12 w-12 text-slate-700 mb-3" />
           <h3 className="text-lg font-semibold text-slate-300 font-outfit">You are all caught up!</h3>
-          <p className="text-slate-500 text-sm mt-1">No tasks have been assigned to you yet.</p>
+          <p className="text-slate-500 text-sm mt-1">No activities have been assigned to you yet.</p>
         </div>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
@@ -346,12 +352,12 @@ export default function EmployeePortal() {
                 </div>
                 <div>
                   <h3 className="text-lg font-bold text-white font-outfit">Assigned, In Progress & Feedback</h3>
-                  <p className="text-[11px] text-slate-400">Tasks in progress, planned, or awaiting action on review feedback</p>
+                  <p className="text-[11px] text-slate-400">Activities in progress, planned, or awaiting action on review feedback</p>
                 </div>
               </div>
 
               <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-orange-500/10 text-orange-400 border border-orange-500/25">
-                {activeTasks.length} {activeTasks.length === 1 ? 'task' : 'tasks'}
+                {activeTasks.length} {activeTasks.length === 1 ? 'activity' : 'activities'}
               </span>
             </div>
 
@@ -359,9 +365,9 @@ export default function EmployeePortal() {
             {activeTasks.length === 0 ? (
               <div className="text-center py-12 px-4 bg-slate-950/20 border border-dashed border-slate-850 rounded-xl space-y-2">
                 <CheckCircle2 className="mx-auto h-8 w-8 text-emerald-500/60 mb-1" />
-                <h4 className="text-sm font-semibold text-white font-outfit">No pending tasks!</h4>
+                <h4 className="text-sm font-semibold text-white font-outfit">No pending activities!</h4>
                 <p className="text-xs text-slate-500 max-w-xs mx-auto">
-                  All your assigned tasks are completed. Great job!
+                  All your assigned activities are completed. Great job!
                 </p>
               </div>
             ) : (
@@ -382,13 +388,13 @@ export default function EmployeePortal() {
                   <CheckCircle2 className="h-4.5 w-4.5" />
                 </div>
                 <div>
-                  <h3 className="text-lg font-bold text-white font-outfit">Completed Tasks</h3>
-                  <p className="text-[11px] text-slate-400">Tasks successfully finished</p>
+                  <h3 className="text-lg font-bold text-white font-outfit">Completed Activities</h3>
+                  <p className="text-[11px] text-slate-400">Activities successfully finished</p>
                 </div>
               </div>
 
               <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/25">
-                {completedTasks.length} {completedTasks.length === 1 ? 'task' : 'tasks'}
+                {completedTasks.length} {completedTasks.length === 1 ? 'activity' : 'activities'}
               </span>
             </div>
 
@@ -396,7 +402,7 @@ export default function EmployeePortal() {
             {completedTasks.length === 0 ? (
               <div className="text-center py-12 px-4 bg-slate-950/20 border border-dashed border-slate-850 rounded-xl space-y-2">
                 <Clock className="mx-auto h-8 w-8 text-slate-600 mb-1" />
-                <h4 className="text-sm font-semibold text-white font-outfit">No completed tasks yet</h4>
+                <h4 className="text-sm font-semibold text-white font-outfit">No completed activities yet</h4>
                 <p className="text-xs text-slate-500 max-w-xs mx-auto">
                   Mark tasks as completed in the first column and they will automatically appear here.
                 </p>

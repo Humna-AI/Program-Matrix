@@ -2,42 +2,46 @@ import prisma from '../prisma.js';
 
 export const getProjects = async (req, res) => {
   const { role, id: userId } = req.user;
+  const { programId } = req.query;
 
   try {
     let projects;
+
+    const projectInclude = {
+      program: {
+        select: { id: true, title: true },
+      },
+      createdBy: {
+        select: { id: true, name: true, email: true, role: true, avatar: true },
+      },
+      tasks: {
+        select: { id: true, status: true, dueDate: true },
+      },
+    };
+
+    const programFilter = programId && programId !== 'all' ? { programId: parseInt(programId) } : {};
 
     if (role === 'admin') {
       // Admins see admin and executive projects (manager-created projects remain private to managers)
       projects = await prisma.project.findMany({
         where: {
+          ...programFilter,
           createdBy: { role: { in: ['admin', 'executive'] } },
         },
-        include: {
-          createdBy: {
-            select: { id: true, name: true, email: true, role: true, avatar: true },
-          },
-          tasks: {
-            select: { id: true, status: true, dueDate: true },
-          },
-        },
+        include: projectInclude,
         orderBy: { id: 'desc' },
       });
     } else if (role === 'executive') {
       projects = await prisma.project.findMany({
-        include: {
-          createdBy: {
-            select: { id: true, name: true, email: true, role: true, avatar: true },
-          },
-          tasks: {
-            select: { id: true, status: true, dueDate: true },
-          },
-        },
+        where: programFilter,
+        include: projectInclude,
         orderBy: { id: 'desc' },
       });
     } else if (role === 'manager') {
       // Managers see projects they created or have tasks in
       projects = await prisma.project.findMany({
         where: {
+          ...programFilter,
           OR: [
             { createdById: userId },
             { createdBy: { role: 'executive' } },
@@ -53,14 +57,7 @@ export const getProjects = async (req, res) => {
             }
           ]
         },
-        include: {
-          createdBy: {
-            select: { id: true, name: true, email: true, role: true, avatar: true },
-          },
-          tasks: {
-            select: { id: true, status: true, dueDate: true },
-          },
-        },
+        include: projectInclude,
         orderBy: { id: 'desc' },
       });
     } else {
@@ -82,9 +79,12 @@ export const getProjects = async (req, res) => {
 
       return {
         id: p.id,
+        programId: p.programId,
+        program: p.program,
         title: p.title,
         description: p.description,
         link: p.link,
+        createdById: p.createdById,
         createdBy: p.createdBy,
         metrics: {
           totalTasks,
@@ -103,24 +103,38 @@ export const getProjects = async (req, res) => {
 };
 
 export const createProject = async (req, res) => {
-  const { title, description, link } = req.body;
+  const { programId, title, description, link } = req.body;
   const userId = req.user.id;
 
-  if (!title) {
+  if (!programId) {
+    return res.status(400).json({ error: 'Program selection is required.' });
+  }
+  if (!title || !title.trim()) {
     return res.status(400).json({ error: 'Project title is required.' });
   }
 
   try {
+    const parentProgram = await prisma.program.findUnique({
+      where: { id: parseInt(programId) },
+      select: { id: true },
+    });
+
+    if (!parentProgram) {
+      return res.status(404).json({ error: 'Parent program not found.' });
+    }
+
     const project = await prisma.project.create({
       data: {
-        title,
-        description,
+        programId: parseInt(programId),
+        title: title.trim(),
+        description: description?.trim() || null,
         link: link ? link.trim() : null,
         createdById: userId,
       },
       include: {
+        program: { select: { id: true, title: true } },
         createdBy: {
-          select: { id: true, name: true, email: true, role: true },
+          select: { id: true, name: true, email: true, role: true, avatar: true },
         },
       },
     });
@@ -166,7 +180,8 @@ export const updateProject = async (req, res) => {
         link: link?.trim() || null,
       },
       include: {
-        createdBy: { select: { id: true, name: true, email: true, role: true } },
+        program: { select: { id: true, title: true } },
+        createdBy: { select: { id: true, name: true, email: true, role: true, avatar: true } },
       },
     });
 

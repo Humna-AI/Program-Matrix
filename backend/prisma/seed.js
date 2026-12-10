@@ -14,7 +14,7 @@ const prisma = new PrismaClient();
 
 const hashPassword = (password) => crypto.createHash('sha256').update(password).digest('hex');
 
-const initialProjects = [
+const initialPrograms = [
   'D.E Temple Renovation',
   'Hyde-111 & 8855 Thailand',
   'WOHAVA',
@@ -77,17 +77,17 @@ async function main() {
 
     console.log(`Created Administrator: ${admin.email} (ID: ${admin.id})`);
 
-    console.log('Seeding initial projects...');
-    for (const title of initialProjects) {
-      await prisma.project.create({
+    console.log('Seeding initial programs...');
+    for (const title of initialPrograms) {
+      await prisma.program.create({
         data: {
           title,
-          description: `${title} initiative tracking and operations.`,
+          description: `${title} program tracking and operations.`,
           createdById: admin.id,
         },
       });
     }
-    console.log(`Successfully created ${initialProjects.length} projects.`);
+    console.log(`Successfully created ${initialPrograms.length} programs.`);
   } else {
     console.log(`Administrator account already exists (${existingAdmin.email}). Skipping seed initialization.`);
   }
